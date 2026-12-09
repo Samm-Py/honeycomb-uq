@@ -1,0 +1,10 @@
+Input fit: converged; probabilities optimized on 8 fixed joint-law candidates
+Geometry samples: 8192; response-model calls for selection: 0
+Selected ranks: [3, 2, 3, 2, 2, 3, 2, 2]
+Cell retained-variance fractions: [1.0, 0.99548, 1.0, 0.99771, 0.99856, 1.0, 0.99283, 0.99568]
+Cell statuses: ['selected', 'selected', 'selected', 'selected', 'selected', 'selected', 'selected', 'selected']
+ ordinary/full: coefficients 80; normalized RMSE 1.537e-16; mean 1.045008 (exact 1.040400)
+ ordinary/pca : coefficients 60; normalized RMSE 3.922e-04; mean 1.044789 (exact 1.040400)
+sensitive/full: coefficients 80; normalized RMSE 4.306e-14; mean 0.992884 (exact 1.000000)
+sensitive/pca : coefficients 60; normalized RMSE 9.742e-01; mean 0.445057 (exact 1.000000)
+Retained input variance is not an output-accuracy guarantee; independent response validation is essential.

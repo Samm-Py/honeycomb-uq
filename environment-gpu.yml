@@ -1,0 +1,11 @@
+# NVIDIA profile: Linux x86_64 (including WSL2), CPython 3.11.
+# The NVIDIA driver is a host prerequisite; it cannot be installed by Conda.
+name: sparrow-srom-gpu
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip=25.3
+  - pip:
+      - -r requirements/gpu-cu124.txt

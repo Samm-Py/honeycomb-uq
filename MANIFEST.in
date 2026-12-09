@@ -1,0 +1,12 @@
+include CMakeLists.txt
+include environment.yml environment-gpu.yml
+recursive-include requirements *.txt
+recursive-include tools *.py
+recursive-include include *.hpp
+recursive-include src *.cpp
+recursive-include tests *.cpp *.py
+recursive-include examples *.py
+recursive-include benchmarks *.cpp *.hpp *.py *.md *.json *.txt CMakeLists.txt
+recursive-include docs *.md
+recursive-include docs *.rst *.py *.txt *.css *.svg *.png *.json
+prune docs/_build

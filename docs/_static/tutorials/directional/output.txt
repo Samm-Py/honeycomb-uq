@@ -1,0 +1,9 @@
+Input fit: iteration_budget_exhausted; 12 anchors; 20 physical dimensions
+Input optimization: 0.165741 s
+    full: 2772 coefficients; RMSE 3.276e-15; build 0.011452 s; predict 0.011698 s
+rank_two:   72 coefficients; RMSE 2.810e-15; build 0.011303 s; predict 0.004270 s
+rank_one:   36 coefficients; RMSE 3.898e+00; build 0.010546 s; predict 0.004205 s
+variable:   32 coefficients; RMSE 3.960e+00; build 0.011005 s; predict 0.004022 s
+Timings are local observations; all builds use 12 OTI model executions of differing algebra sizes.
+Mean 4.015532 (exact 4); variance 16.133717 (exact 16)
+Mean SE 0.012702: integration uncertainty only

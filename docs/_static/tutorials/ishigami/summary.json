@@ -1,0 +1,54 @@
+{
+  "input_fit_status": "iteration_budget_exhausted",
+  "initial_objective": 0.3959979808878462,
+  "final_objective": 0.0018990323549409574,
+  "anchor_count": 32,
+  "validation_samples": 20000,
+  "moment_samples": 100000,
+  "seeds": {
+    "input_fit": 11,
+    "validation": 102,
+    "moments": 103
+  },
+  "moment_batch_size": 8192,
+  "exact_mean": 3.5,
+  "exact_variance": 13.844587940719254,
+  "orders": [
+    {
+      "order": 2,
+      "coefficients_per_anchor": 10,
+      "model_evaluations_for_jets": 32,
+      "rmse": 5.171684983503271,
+      "sampled_max_absolute_error": 63.33401997417202,
+      "paired_mean_bias": -0.01525194633484266,
+      "estimated_mean": 3.465848525984512,
+      "mean_standard_error": 0.022148836224236034,
+      "estimated_variance": 49.05660403785694,
+      "variance_error": 35.21201609713769
+    },
+    {
+      "order": 4,
+      "coefficients_per_anchor": 35,
+      "model_evaluations_for_jets": 32,
+      "rmse": 4.994268070336948,
+      "sampled_max_absolute_error": 130.11350430505482,
+      "paired_mean_bias": 0.154832243355219,
+      "estimated_mean": 3.6110849850741777,
+      "mean_standard_error": 0.018595938498293777,
+      "estimated_variance": 34.580547054303835,
+      "variance_error": 20.73595911358458
+    },
+    {
+      "order": 6,
+      "coefficients_per_anchor": 84,
+      "model_evaluations_for_jets": 32,
+      "rmse": 2.8444520769915855,
+      "sampled_max_absolute_error": 105.43826058557,
+      "paired_mean_bias": -0.09873452452581896,
+      "estimated_mean": 3.406115498821506,
+      "mean_standard_error": 0.01453487130732419,
+      "estimated_variance": 21.12603712956368,
+      "variance_error": 7.281449188844427
+    }
+  ]
+}

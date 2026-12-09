@@ -1,0 +1,35 @@
+name = "NestedChains"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["NestedChains", "Challenge", "Solution", "Challenge2", "Solution2", "Instance2"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false # no copyright header until the repository license is chosen
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0-rc1"
+
+[[lean_lib]]
+name = "NestedChains"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+# The corollary (Proposition 1 from SM2.1): trusted statement, solution, and a concrete instance.
+[[lean_lib]]
+name = "Challenge2"
+
+[[lean_lib]]
+name = "Solution2"
+
+[[lean_lib]]
+name = "Instance2"

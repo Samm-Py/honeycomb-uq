@@ -1,0 +1,6 @@
+Input fit: converged; anchors: 8; order: 2
+Independent prediction RMSE: 7.700e-16
+Mean:     estimate 3.544225; exact 3.560000
+Mean SE:  0.011970 (integration uncertainty only)
+Variance: estimate 14.328442; exact 14.690000
+Integrated samples: 100000

@@ -1,0 +1,10 @@
+# Run from the repository root; see docs/installation.rst.
+name: sparrow-srom
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip=25.3
+  - pip:
+      - -r requirements/cpu.txt

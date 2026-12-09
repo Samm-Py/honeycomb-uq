@@ -1,0 +1,7 @@
+Input fit: iteration_budget_exhausted; anchors: 32
+Input objective: 0.395998 -> 0.001899
+Analytic mean: 3.500000; variance: 13.844588
+Order  Terms/anchor  Validation RMSE  Estimated mean  Estimated variance
+    2            10         5.171685        3.465849           49.056604
+    4            35         4.994268        3.611085           34.580547
+    6            84         2.844452        3.406115           21.126037

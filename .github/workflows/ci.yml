@@ -1,0 +1,62 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-cpu:
+    runs-on: ubuntu-22.04
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      SPARROW_ROOT: ${{ github.workspace }}/.deps/sparrow
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out tested SPARROW headers
+        uses: actions/checkout@v4
+        with:
+          repository: ORNL-MDF/Sparrow
+          ref: bc95a4e32804bd3db0d4c2c5c4fdea658456c197
+          path: .deps/sparrow
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements/cpu.txt
+            docs/requirements.txt
+      - name: Install reference environment
+        run: |
+          python -m pip install pip==25.3
+          python -m pip install -r requirements/cpu.txt
+      - name: Build wheel from source distribution
+        run: python -m build --no-isolation
+      - name: Check installed wheel outside source tree
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          python -m pip check
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/tools/check_install.py"
+      - name: Build and run native tests
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DSPARROW_ROOT="$SPARROW_ROOT" \
+            -DPython3_EXECUTABLE="$(command -v python)" \
+            -DSROM_PYTHON_OUTPUT_DIR="$GITHUB_WORKSPACE/python/sparrow_srom"
+          # The benchmark templates (when present) are memory-intensive on hosted runners.
+          cmake --build build --parallel 1
+          ctest --test-dir build --output-on-failure
+      - name: Run Python tests
+        run: PYTHONPATH=python python -m unittest discover -s tests -v
+      - name: Build documentation
+        run: |
+          python -m pip install -c requirements/cpu.txt -r docs/requirements.txt
+          python -m sphinx -b html -W --keep-going docs docs/_build/html

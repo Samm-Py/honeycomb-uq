@@ -1,0 +1,30 @@
+{
+  "input_fit_status": "converged",
+  "anchor_count": 8,
+  "order": 2,
+  "model_evaluations_for_jets": 8,
+  "validation_samples": 20000,
+  "moment_samples": 100000,
+  "seeds": {
+    "input_fit": 11,
+    "validation": 102,
+    "moments": 103
+  },
+  "moment_batch_size": 8192,
+  "prediction_rmse": 7.700104040252162e-16,
+  "exact_mean": 3.56,
+  "estimated_mean": 3.5442248363463933,
+  "mean_standard_error": 0.011970206698114138,
+  "exact_variance": 14.689999999999998,
+  "estimated_variance": 14.32844155370926,
+  "cell_counts": [
+    3379,
+    14470,
+    9108,
+    19447,
+    6057,
+    5742,
+    20092,
+    21705
+  ]
+}

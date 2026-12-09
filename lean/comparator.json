@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["NestedChains.nested_chain_rate"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

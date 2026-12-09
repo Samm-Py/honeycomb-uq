@@ -1,0 +1,382 @@
+{
+  "description": "Input covariance is shared; response sensitivities differ. Local tutorial, not a paper performance study.",
+  "input_fit_status": "converged",
+  "optimize_locations": false,
+  "input_variances": [
+    1.0,
+    0.04,
+    0.0004
+  ],
+  "rotation": [
+    [
+      -0.7803043983968756,
+      0.15423864944962556,
+      0.6060820776581708
+    ],
+    [
+      0.1888109991877424,
+      -0.8657917207778137,
+      0.46341677010906607
+    ],
+    [
+      0.5962176217021901,
+      0.47604110667940025,
+      0.6464591343025761
+    ]
+  ],
+  "geometry": {
+    "method": "local_pca",
+    "samples": 8192,
+    "seed": 701,
+    "batch_size": 2048,
+    "geometry_samples": 8192,
+    "max_geometry_samples": 32768,
+    "min_cell_samples": 64,
+    "requested_min_cell_samples": 64,
+    "variance_fraction": 0.99,
+    "min_directions": 1,
+    "max_directions": 3,
+    "tie_rtol": 0.001,
+    "trace_atol": 0.0,
+    "covariance_bytes": 576,
+    "max_covariance_bytes": 268435456,
+    "covariance_ddof": 1,
+    "rounds": [
+      {
+        "samples": 8192,
+        "unresolved_cells": []
+      }
+    ],
+    "cells": [
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 3,
+        "covariance_rank": 3,
+        "required_rank": 3,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 1.0,
+        "variance_target_reached": true,
+        "cell_id": 0,
+        "samples": 482,
+        "empirical_mass": 0.058837890625,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          0.0,
+          0.0,
+          -3.469446951953614e-18
+        ],
+        "discarded_mean_offset_norm": 3.469446951953614e-18
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 2,
+        "covariance_rank": 3,
+        "required_rank": 2,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9954757893299832,
+        "variance_target_reached": true,
+        "cell_id": 1,
+        "samples": 1838,
+        "empirical_mass": 0.224365234375,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          0.0068370363240440185,
+          0.0052096842005513525,
+          0.007289641965268816
+        ],
+        "discarded_mean_offset_norm": 0.011270525948134805
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 3,
+        "covariance_rank": 3,
+        "required_rank": 3,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9999999999999997,
+        "variance_target_reached": true,
+        "cell_id": 2,
+        "samples": 718,
+        "empirical_mass": 0.087646484375,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          -6.938893903907228e-17,
+          -4.163336342344337e-17,
+          2.7755575615628914e-17
+        ],
+        "discarded_mean_offset_norm": 8.554842949272357e-17
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 2,
+        "covariance_rank": 3,
+        "required_rank": 2,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9977110846693914,
+        "variance_target_reached": true,
+        "cell_id": 3,
+        "samples": 335,
+        "empirical_mass": 0.0408935546875,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          -0.000887699656341917,
+          -0.0006724156111645174,
+          -0.0009394827230654879
+        ],
+        "discarded_mean_offset_norm": 0.0014569767400153832
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 2,
+        "covariance_rank": 3,
+        "required_rank": 2,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9985623730184588,
+        "variance_target_reached": true,
+        "cell_id": 4,
+        "samples": 2131,
+        "empirical_mass": 0.2601318359375,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          0.00472471437035199,
+          0.0036100626357283977,
+          0.005041043114477173
+        ],
+        "discarded_mean_offset_norm": 0.007795357194978982
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 3,
+        "covariance_rank": 3,
+        "required_rank": 3,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 1.0,
+        "variance_target_reached": true,
+        "cell_id": 5,
+        "samples": 534,
+        "empirical_mass": 0.065185546875,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          1.734723475976807e-18,
+          -3.469446951953614e-18,
+          8.673617379884035e-19
+        ],
+        "discarded_mean_offset_norm": 3.974750819240314e-18
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 2,
+        "covariance_rank": 3,
+        "required_rank": 2,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9928345560857713,
+        "variance_target_reached": true,
+        "cell_id": 6,
+        "samples": 1153,
+        "empirical_mass": 0.1407470703125,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          0.008265417513584821,
+          0.006421193596992475,
+          0.008643835161744537
+        ],
+        "discarded_mean_offset_norm": 0.013574414911418578
+      },
+      {
+        "status": "selected",
+        "pca_status": "selected",
+        "rank": 2,
+        "covariance_rank": 3,
+        "required_rank": 2,
+        "cluster_expanded": false,
+        "retained_variance_fraction": 0.9956787144318208,
+        "variance_target_reached": true,
+        "cell_id": 7,
+        "samples": 1001,
+        "empirical_mass": 0.1221923828125,
+        "fallback_used": false,
+        "discarded_mean_offset": [
+          0.007470532370257521,
+          0.0057255598848072325,
+          0.007971515139145013
+        ],
+        "discarded_mean_offset_norm": 0.012334340010847659
+      }
+    ],
+    "geometry_sampling_and_assignment_seconds": 0.0016003380005713552,
+    "covariance_accumulation_seconds": 0.0014606319891754538,
+    "eigensolve_seconds": 0.0006117989833001047,
+    "eigensolves": 8,
+    "elapsed_seconds": 0.004299377003917471,
+    "model_evaluations": 0,
+    "lookup_metric": {
+      "kind": "physical"
+    }
+  },
+  "ranks": [
+    3,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    2
+  ],
+  "means": [
+    [
+      0.07309463748444921,
+      0.13114194709731622,
+      -0.16340407433211585
+    ],
+    [
+      -0.46827360602731405,
+      0.08040307047978715,
+      0.3817083796558612
+    ],
+    [
+      0.33346139395217506,
+      -0.20014805379962883,
+      -0.1690352331246683
+    ],
+    [
+      -1.6874063195370477,
+      0.4715726582854872,
+      1.2430612272544619
+    ],
+    [
+      0.9863190285452225,
+      -0.24527820868403158,
+      -0.7484444534889683
+    ],
+    [
+      0.34937998650806124,
+      0.07650131889679342,
+      -0.3842970965808033
+    ],
+    [
+      -0.08478365984660925,
+      0.022371561711954976,
+      0.0619277904271432
+    ],
+    [
+      -1.0318844412444215,
+      0.2438302445247846,
+      0.7914432626500368
+    ]
+  ],
+  "eigenvalues": [
+    [
+      0.022069434604859765,
+      0.007249997976815213,
+      0.00045414652547832096
+    ],
+    [
+      0.0532719656008793,
+      0.03418601162376356,
+      0.0003974765815290566
+    ],
+    [
+      0.02349062729395978,
+      0.012882609396348868,
+      0.0004126871060087783
+    ],
+    [
+      0.15018486699357136,
+      0.0288425508392777,
+      0.00041071870160958333
+    ],
+    [
+      0.25486277739256297,
+      0.036041242853861497,
+      0.0004188135662279942
+    ],
+    [
+      0.027269403640428232,
+      0.00834412696413281,
+      0.0003915528422449176
+    ],
+    [
+      0.04419669627007086,
+      0.008865118429061658,
+      0.00038295550339503907
+    ],
+    [
+      0.05997001541162711,
+      0.0304325759894434,
+      0.00039235087371569145
+    ]
+  ],
+  "validation_samples": 20000,
+  "moment_samples": 100000,
+  "seeds": {
+    "anchor_candidates": 11,
+    "geometry": 701,
+    "validation": 102,
+    "integration": 103
+  },
+  "results": {
+    "ordinary": {
+      "full": {
+        "rmse": 2.1750453884734229e-16,
+        "normalized_rmse": 1.5367603038626908e-16,
+        "coefficient_count": 80,
+        "model_evaluations": 8,
+        "construction_seconds": 0.00030796800274401903,
+        "prediction_seconds": 0.001499835983850062,
+        "estimated_mean": 1.0450077133499855,
+        "estimated_variance": 2.021892038472867,
+        "mean_standard_error": 0.004496567866268053,
+        "exact_mean": 1.0404,
+        "exact_variance": 2.00320032
+      },
+      "pca": {
+        "rmse": 0.0005551066238057046,
+        "normalized_rmse": 0.00039220598723899717,
+        "coefficient_count": 60,
+        "model_evaluations": 8,
+        "construction_seconds": 0.0006378180114552379,
+        "prediction_seconds": 0.001536496012704447,
+        "estimated_mean": 1.0447892905268257,
+        "estimated_variance": 2.0217049975221224,
+        "mean_standard_error": 0.004496359877472298,
+        "exact_mean": 1.0404,
+        "exact_variance": 2.00320032
+      }
+    },
+    "sensitive": {
+      "full": {
+        "rmse": 6.089100158918656e-14,
+        "normalized_rmse": 4.305644013695466e-14,
+        "coefficient_count": 80,
+        "model_evaluations": 8,
+        "construction_seconds": 0.0006697280041407794,
+        "prediction_seconds": 0.0014908190059941262,
+        "estimated_mean": 0.9928836072883652,
+        "estimated_variance": 1.9439966362927725,
+        "mean_standard_error": 0.004409099768040566,
+        "exact_mean": 1.0,
+        "exact_variance": 2.0
+      },
+      "pca": {
+        "rmse": 1.3777480157676416,
+        "normalized_rmse": 0.9742149647156098,
+        "coefficient_count": 60,
+        "model_evaluations": 8,
+        "construction_seconds": 0.0009451750083826482,
+        "prediction_seconds": 0.001541926001664251,
+        "estimated_mean": 0.44505657480774646,
+        "estimated_variance": 0.5036216461196947,
+        "mean_standard_error": 0.002244162833634223,
+        "exact_mean": 1.0,
+        "exact_variance": 2.0
+      }
+    }
+  }
+}

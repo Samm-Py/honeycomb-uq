@@ -1,0 +1,76 @@
+{
+  "description": "Generated tutorial snapshots; not a paper benchmark study.",
+  "python": "3.11.4",
+  "versions": {
+    "numpy": "2.4.1",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.0"
+  },
+  "sparrow_srom": "0.1.0",
+  "module_sha256": "b1a0505fd36708aa7092d3236722c1145db8bb22575bea68026bc910ddd8a923",
+  "python_sources_sha256": {
+    "python/sparrow_srom/__init__.py": "90c38efd2669845af96258a9bb005195b5d8766be45ce5c855aa46282982d1c2",
+    "python/sparrow_srom/_torch_objective.py": "7b1b62ca42326301a39e284602a2bd311affddf8a0a0dcd4c8c4eb45d02ba8d1",
+    "python/sparrow_srom/anchors.py": "4000a8702dbf12d470bffdfaf7650d6d732def1b6cbcdf73d1ca6f02da0d724e",
+    "python/sparrow_srom/cuda.py": "d2853ad15580a21e1bad7deb515f9c0bf6a94bb28c74e319b73249150f89049a",
+    "python/sparrow_srom/directions.py": "367fba4e36bc4590953a6d06643e0cd30f3c2d804cda3ab413e628744efcacde",
+    "python/sparrow_srom/distributions.py": "b804658c2a6425cfd424f205895d4cd0272e5a23c063b930e71ad7ab1774d79c",
+    "python/sparrow_srom/optimizer.py": "2c367adb71e131132945f14ae5d3cb8296188657ce4a648e09cd865d71192d87",
+    "python/sparrow_srom/orders.py": "90e0770cbac1b9ed2f80a901e869187bdc87c060f84804c2bb3c5a09c18f8e5f",
+    "python/sparrow_srom/output.py": "ea70939e169c982a0dfc9879e7550ea75a8deba81c574c95541d914822576a6e",
+    "python/sparrow_srom/persistence.py": "ef7a50122426d668359e9cd1b332e9e9cfa5724e1d9932e96d3020cf0a83d87f",
+    "python/sparrow_srom/prepared.py": "0b9de99d4df9749d30a20c3723ef642a6a967ff6f8a7347db231fe15b8a4d320",
+    "python/sparrow_srom/sampling.py": "004c6a83a6abb203fb711b79fc0d8b691ebcb6d77f2c175dca710ca2ee4a0f68",
+    "python/sparrow_srom/sensitivity.py": "4437a9c867c99bd996c9feb43d3fb050b2bd2e96916ba5ac7f97c9284cafd840",
+    "python/sparrow_srom/surrogate.py": "8c8c80a5ecd88fb978a1ce2d7bf0e8dfe4f807b0a622765975f019067a2158bc",
+    "python/sparrow_srom/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13"
+  },
+  "generator_sha256": "e26e88016837042b1da56d96d0dbcecc6ee09049020a98189717ddfb5891af40",
+  "tutorials": {
+    "polynomial": {
+      "source": "examples/tutorial_polynomial.py",
+      "sha256": "6fa267d2ff595b801b2f9a2a1a4aaeb032f80763fa2953e8355c3d9f08d2fb77",
+      "assets": [
+        "output.txt",
+        "polynomial.svg",
+        "summary.json"
+      ]
+    },
+    "ishigami": {
+      "source": "examples/tutorial_ishigami.py",
+      "sha256": "cfc04a03c87f8a7a4e77235ace803b87f257677e9729c93434b94282844317e1",
+      "assets": [
+        "ishigami.png",
+        "output.txt",
+        "summary.json"
+      ]
+    },
+    "supplied_jets": {
+      "source": "examples/tutorial_supplied_jets.py",
+      "sha256": "0ae2d5bbd6d140556cdcba84ff717e2193ab0664e481baf65886525e8d5347ca",
+      "assets": [
+        "output.txt"
+      ]
+    },
+    "directional": {
+      "source": "examples/tutorial_directional.py",
+      "sha256": "0e52efa2755538597bc721051f7c36e624b2fb864f79bced2ffcb7e7700814a2",
+      "assets": [
+        "directional.png",
+        "directional.svg",
+        "output.txt",
+        "summary.json"
+      ]
+    },
+    "local_pca": {
+      "source": "examples/tutorial_local_pca.py",
+      "sha256": "ad58adc3579db60b4467974735555f234fd8772c86ccd5f600b114a82c1ddd5c",
+      "assets": [
+        "local_pca.png",
+        "local_pca.svg",
+        "output.txt",
+        "summary.json"
+      ]
+    }
+  }
+}
