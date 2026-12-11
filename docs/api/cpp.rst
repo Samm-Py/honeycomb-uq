@@ -1,15 +1,15 @@
 C++ core and SPARROW adapter
 ================================
 
-The core is header-only in namespace ``sparrow::srom``. CMake consumers within
-this source tree can link the ``sparrow::srom`` interface target, which carries
+The core is header-only in namespace ``honeycomb::uq``. CMake consumers within
+this source tree can link the ``honeycomb::uq`` interface target, which carries
 the external SPARROW dependency. Installing/exporting a separate C++ package is
 not yet part of the build.
 
 Headers
 -----------
 
-``sparrow_srom/atlas.hpp``
+``honeycomb_uq/atlas.hpp``
    Defines ``coefficient_count``, ``multi_indices``, ``Atlas``, ``FullAtlas``, and
    ``CellAtlas``. Construct
    an atlas from row-major anchors and coefficient rows. Its ``predict_into``
@@ -25,7 +25,7 @@ Headers
    the Python construction path. ``schedule_count()`` reports shared shape count.
    Both atlas classes implement the ``Atlas`` prediction interface.
 
-``sparrow_srom/sparrow_adapter.hpp``
+``honeycomb_uq/sparrow_adapter.hpp``
    Defines ``full_jets<D,P>`` for a compatible scalar-templated model. It returns
    normalized coefficients in the atlas layout, reading SPARROW coefficients
    by multi-index. A new dimension/order pair is an explicit C++ instantiation,

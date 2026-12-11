@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 import numpy as np
 from numpy.testing import assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_incremental import StandInProvider  # noqa: E402
@@ -136,7 +136,7 @@ class SaveLoadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ss.SROM.load(self.dir/"other.txt")
         # A newer format version is refused.
-        from sparrow_srom import persistence
+        from honeycomb_uq import persistence
         with mock.patch.object(persistence, "FORMAT_VERSION", 99):
             s.save(path)
         with self.assertRaisesRegex(ValueError, "Upgrade"):

@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 from scipy import stats
-import sparrow_srom as ss
-from sparrow_srom.orders import FAIL, INCONCLUSIVE, PASS, decision_quantile
+import honeycomb_uq as ss
+from honeycomb_uq.orders import FAIL, INCONCLUSIVE, PASS, decision_quantile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_incremental import StandInProvider  # noqa: E402

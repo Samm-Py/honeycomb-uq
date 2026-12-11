@@ -11,11 +11,11 @@ def main():
 
     import numpy as np
     import scipy
-    import sparrow_srom as ss
+    import honeycomb_uq as ss
     from numpy.testing import assert_allclose, assert_array_equal
 
     print(f"Python {platform.python_version()} ({sys.executable})", flush=True)
-    print(f"SPARROW-SROM {ss.__version__}: {ss.__file__}", flush=True)
+    print(f"Honeycomb UQ {ss.__version__}: {ss.__file__}", flush=True)
     print(f"NumPy {np.__version__}; SciPy {scipy.__version__}", flush=True)
     law = ss.MultivariateNormal([0., 0.], np.eye(2))
     fit = ss.optimize_input_srom(law, size=4, max_iterations=10)

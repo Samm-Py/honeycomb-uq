@@ -11,7 +11,7 @@ import time
 
 import numpy as np
 from numpy.testing import assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,9 +39,9 @@ def main():
               'python': platform.python_version(),
               'numpy': np.__version__, 'seed': 912, 'repeats': args.repeats, 'loops': args.loops,
               'sources': {p: sha256((ROOT/p).read_bytes()).hexdigest() for p in (
-                  'include/sparrow_srom/atlas.hpp', 'include/sparrow_srom/prepared.hpp',
-                  'src/python_module.cpp', 'python/sparrow_srom/prepared.py',
-                  'python/sparrow_srom/surrogate.py', 'benchmarks/prepared_evaluation/run.py')},
+                  'include/honeycomb_uq/atlas.hpp', 'include/honeycomb_uq/prepared.hpp',
+                  'src/python_module.cpp', 'python/honeycomb_uq/prepared.py',
+                  'python/honeycomb_uq/surrogate.py', 'benchmarks/prepared_evaluation/run.py')},
               'cases': []}
     for d, rank, cells, order, n in (
             (120, 3, 256, 2, 8192), (120, 3, 1200, 6, 65536),

@@ -5,13 +5,13 @@
 #include <memory>
 #include <string>
 #include <thread>
-#include "sparrow_srom/sparrow_adapter.hpp"
-#include "sparrow_srom/prepared.hpp"
+#include "honeycomb_uq/sparrow_adapter.hpp"
+#include "honeycomb_uq/prepared.hpp"
 
-using sparrow::srom::FullAtlas;
-using sparrow::srom::Atlas;
+using honeycomb::uq::FullAtlas;
+using honeycomb::uq::Atlas;
 namespace {
-constexpr const char* capsule_name = "sparrow_srom.Atlas.v2";
+constexpr const char* capsule_name = "honeycomb_uq.Atlas.v2";
 
 class Buffer {
 public:
@@ -111,7 +111,7 @@ PyObject* make_atlas(PyObject*, PyObject* args) {
         if (a.view.shape[1] < 1 || a.view.shape[1] > std::numeric_limits<int>::max())
             throw std::invalid_argument("invalid dimension");
         const auto d = static_cast<int>(a.view.shape[1]);
-        const auto m = sparrow::srom::coefficient_count(d, order, limit);
+        const auto m = honeycomb::uq::coefficient_count(d, order, limit);
         if (c.view.shape[0] != a.view.shape[0] || static_cast<std::size_t>(c.view.shape[1]) != m)
             throw std::invalid_argument("coefficient shape mismatch");
         std::unique_ptr<FullAtlas> ptr;
@@ -149,7 +149,7 @@ PyObject* make_cell_atlas(PyObject*, PyObject* args) {
         std::unique_ptr<Atlas> ptr;
         {
             ReleaseGIL unlocked;
-            ptr = std::make_unique<sparrow::srom::CellAtlas>(static_cast<int>(a.view.shape[1]),
+            ptr = std::make_unique<honeycomb::uq::CellAtlas>(static_cast<int>(a.view.shape[1]),
                 std::vector<double>(a.data(),a.data()+a.view.len/sizeof(double)), std::move(rv), std::move(pv),
                 std::vector<double>(c.data(),c.data()+c.view.len/sizeof(double)),
                 std::vector<double>(b.data(),b.data()+b.view.len/sizeof(double)),limit);
@@ -164,10 +164,10 @@ PyObject* make_cell_atlas(PyObject*, PyObject* args) {
 struct Decref { void operator()(PyObject* p) const { Py_XDECREF(p); } };
 using OwnedObject = std::unique_ptr<PyObject,Decref>;
 
-sparrow::srom::CellAtlas* cell_atlas(PyObject* capsule) {
+honeycomb::uq::CellAtlas* cell_atlas(PyObject* capsule) {
     auto* base = static_cast<Atlas*>(PyCapsule_GetPointer(capsule,capsule_name));
     if (!base) throw std::invalid_argument("invalid atlas capsule");
-    auto* atlas = dynamic_cast<sparrow::srom::CellAtlas*>(base);
+    auto* atlas = dynamic_cast<honeycomb::uq::CellAtlas*>(base);
     if (!atlas) throw std::invalid_argument("atlas does not support shared cell storage");
     return atlas;
 }
@@ -186,7 +186,7 @@ PyObject* make_cell_atlas_rows(PyObject*, PyObject* args) {
         if (!sequence || PySequence_Fast_GET_SIZE(sequence.get()) != a.view.shape[0])
             throw std::invalid_argument("supply one coefficient row per anchor");
         std::vector<std::unique_ptr<Buffer>> buffers;
-        std::vector<sparrow::srom::CoefficientView> rows;
+        std::vector<honeycomb::uq::CoefficientView> rows;
         std::vector<int> rv, pv;
         for (Py_ssize_t k = 0; k < a.view.shape[0]; ++k) {
             const auto rank = static_cast<std::size_t*>(r.view.buf)[k];
@@ -195,7 +195,7 @@ PyObject* make_cell_atlas_rows(PyObject*, PyObject* args) {
                 throw std::invalid_argument("rank/order outside core range");
             rv.push_back(static_cast<int>(rank)); pv.push_back(static_cast<int>(order));
             auto row = std::make_unique<Buffer>(PySequence_Fast_GET_ITEM(sequence.get(),k));
-            const auto m = sparrow::srom::coefficient_count(rv.back(),pv.back(),limit);
+            const auto m = honeycomb::uq::coefficient_count(rv.back(),pv.back(),limit);
             row->shape1(m); rows.push_back({row->data(),m}); buffers.push_back(std::move(row));
         }
         std::vector<double> metric;   // optional per-input lookup weights; None means unit weights
@@ -207,7 +207,7 @@ PyObject* make_cell_atlas_rows(PyObject*, PyObject* args) {
         std::unique_ptr<Atlas> ptr;
         {
             ReleaseGIL unlocked;
-            ptr = std::make_unique<sparrow::srom::CellAtlas>(static_cast<int>(a.view.shape[1]),
+            ptr = std::make_unique<honeycomb::uq::CellAtlas>(static_cast<int>(a.view.shape[1]),
                 std::vector<double>(a.data(),a.data()+a.view.len/sizeof(double)), std::move(rv), pv, rows,
                 std::vector<double>(b.data(),b.data()+b.view.len/sizeof(double)),limit,std::move(metric));
         }
@@ -231,13 +231,13 @@ PyObject* refine_atlas(PyObject*, PyObject* args) {
         if (!sequence || PySequence_Fast_GET_SIZE(sequence.get()) != n)
             throw std::invalid_argument("supply one row or None per updated cell");
         std::vector<std::unique_ptr<Buffer>> buffers;
-        std::vector<sparrow::srom::CellUpdate> updates;
+        std::vector<honeycomb::uq::CellUpdate> updates;
         for (Py_ssize_t j = 0; j < n; ++j) {
             const auto k = static_cast<std::size_t*>(ids_buf.view.buf)[j];
             const auto p = static_cast<std::size_t*>(order_buf.view.buf)[j];
             if (k >= atlas->nanchors() || p > std::numeric_limits<int>::max())
                 throw std::invalid_argument("invalid refined cell or order");
-            sparrow::srom::CellUpdate update{k,static_cast<int>(p),{}};
+            honeycomb::uq::CellUpdate update{k,static_cast<int>(p),{}};
             auto* item = PySequence_Fast_GET_ITEM(sequence.get(),j);
             if (item != Py_None) {
                 auto row = std::make_unique<Buffer>(item);
@@ -250,7 +250,7 @@ PyObject* refine_atlas(PyObject*, PyObject* args) {
         std::unique_ptr<Atlas> ptr;
         {
             ReleaseGIL unlocked;
-            ptr = std::make_unique<sparrow::srom::CellAtlas>(atlas->refine(updates,limit));
+            ptr = std::make_unique<honeycomb::uq::CellAtlas>(atlas->refine(updates,limit));
         }
         auto* result = PyCapsule_New(ptr.get(),capsule_name,destroy_atlas);
         if (result) ptr.release();
@@ -301,8 +301,8 @@ PyObject* scratch_size(PyObject*, PyObject* capsule) {
     return atlas ? PyLong_FromSize_t(atlas->scratch_size()) : nullptr;
 }
 
-constexpr const char* prepared_name = "sparrow_srom.PreparedEvaluation.v1";
-using sparrow::srom::PreparedEvaluation;
+constexpr const char* prepared_name = "honeycomb_uq.PreparedEvaluation.v1";
+using honeycomb::uq::PreparedEvaluation;
 void destroy_prepared(PyObject* obj) {
     auto* plan = static_cast<PreparedEvaluation*>(PyCapsule_GetPointer(obj,prepared_name));
     if (plan) delete plan; else PyErr_Clear();
@@ -470,7 +470,7 @@ PyObject* squared_distances_into(PyObject*, PyObject* args) {
                 for (std::size_t i = begin; i < end; ++i) {
                     const double* row = x.data()+i*d;
                     if (w) { for (int a = 0; a < d; ++a) scaled[a] = row[a]*w[a]; row = scaled.data(); }
-                    sparrow::srom::squared_distances(row, atlas->lookup_anchor_data(), n, d, out.data()+i*n);
+                    honeycomb::uq::squared_distances(row, atlas->lookup_anchor_data(), n, d, out.data()+i*n);
                 }
             });
         }
@@ -512,7 +512,7 @@ PyObject* assign_column_into(PyObject*, PyObject* args) {
                         row = scaled.data();
                         value *= w[column];
                     }
-                    out[i] = sparrow::srom::nearest_after_column_update(row, dist.data()+i*n, column,
+                    out[i] = honeycomb::uq::nearest_after_column_update(row, dist.data()+i*n, column,
                         value, atlas->lookup_anchor_data(), n, d, scratch.data());
                 }
             });
@@ -552,7 +552,7 @@ PyObject* assign_direction_into(PyObject*, PyObject* args) {
             std::vector<double> direction(r.data(), r.data()+d);
             if (w) for (int a = 0; a < d; ++a) direction[a] *= w[a];
             std::vector<double> projections(static_cast<std::size_t>(n)), norms(static_cast<std::size_t>(n));
-            sparrow::srom::anchor_projections(direction.data(), atlas->lookup_anchor_data(), n, d, projections.data(),
+            honeycomb::uq::anchor_projections(direction.data(), atlas->lookup_anchor_data(), n, d, projections.data(),
                                               norms.data());
             double r2 = 0;
             for (int a = 0; a < d; ++a) r2 += direction[a]*direction[a];
@@ -565,7 +565,7 @@ PyObject* assign_direction_into(PyObject*, PyObject* args) {
                         for (int a = 0; a < d; ++a) { xs[a] = row[a]*w[a]; fs[a] = partner[a]*w[a]; }
                         row = xs.data(); partner = fs.data();
                     }
-                    out[i] = sparrow::srom::nearest_after_direction_update(row, dist.data()+i*n, partner,
+                    out[i] = honeycomb::uq::nearest_after_direction_update(row, dist.data()+i*n, partner,
                         delta.data()[i], direction.data(), r2, projections.data(), norms.data(),
                         atlas->lookup_anchor_data(), n, d);
                 }
@@ -579,7 +579,7 @@ PyObject* indices(PyObject*, PyObject* args) {
     int d, order;
     if (!PyArg_ParseTuple(args, "ii", &d, &order)) return nullptr;
     try {
-        const auto items = sparrow::srom::multi_indices(d, order);
+        const auto items = honeycomb::uq::multi_indices(d, order);
         PyObject* result = PyTuple_New(items.size());
         if (!result) return nullptr;
         for (std::size_t j = 0; j < items.size(); ++j) {
@@ -598,7 +598,7 @@ PyObject* indices(PyObject*, PyObject* args) {
 
 template<int D, class Model>
 std::vector<double> dispatch_order(int order, const double* a, std::size_t n, Model model) {
-    using sparrow::srom::full_jets;
+    using honeycomb::uq::full_jets;
     switch (order) {
         case 0: return full_jets<D,0>(a,n,model);
         case 1: return full_jets<D,1>(a,n,model);
@@ -623,18 +623,18 @@ PyObject* generate_jets(PyObject*, PyObject* args) {
             throw std::invalid_argument("compiled SPARROW model dimension unsupported");
         const int d = static_cast<int>(a.view.shape[1]);
         const auto n = static_cast<std::size_t>(a.view.shape[0]);
-        const auto m = sparrow::srom::coefficient_count(d,order);
+        const auto m = honeycomb::uq::coefficient_count(d,order);
         if (out.view.shape[0] != a.view.shape[0] || static_cast<std::size_t>(out.view.shape[1]) != m)
             throw std::invalid_argument("jet output shape mismatch");
         std::vector<double> coefficients;
         {
             ReleaseGIL unlocked;
-            using namespace sparrow::srom::models;
+            using namespace honeycomb::uq::models;
             if (std::strcmp(name,"ridge_polynomial") == 0 && d == 20) {
                 switch (order) {
-                    case 0: coefficients = sparrow::srom::full_jets<20,0>(a.data(),n,RidgePolynomial{}); break;
-                    case 1: coefficients = sparrow::srom::full_jets<20,1>(a.data(),n,RidgePolynomial{}); break;
-                    case 2: coefficients = sparrow::srom::full_jets<20,2>(a.data(),n,RidgePolynomial{}); break;
+                    case 0: coefficients = honeycomb::uq::full_jets<20,0>(a.data(),n,RidgePolynomial{}); break;
+                    case 1: coefficients = honeycomb::uq::full_jets<20,1>(a.data(),n,RidgePolynomial{}); break;
+                    case 2: coefficients = honeycomb::uq::full_jets<20,2>(a.data(),n,RidgePolynomial{}); break;
                     default: throw std::invalid_argument("full ridge_polynomial supports orders 0..2");
                 }
             }
@@ -658,7 +658,7 @@ PyObject* generate_jets(PyObject*, PyObject* args) {
 template<int R, class Model>
 std::vector<double> directional_order(int order, const double* a, std::size_t n,
                                       int d, const double* b, Model model) {
-    using sparrow::srom::directional_jets;
+    using honeycomb::uq::directional_jets;
     switch (order) {
         case 0: return directional_jets<R,0>(a,n,d,b,model);
         case 1: return directional_jets<R,1>(a,n,d,b,model);
@@ -695,14 +695,14 @@ PyObject* generate_directional_jets(PyObject*, PyObject* args) {
             b.view.shape[2] < 1 || b.view.shape[2] > 3 || b.view.shape[2] > a.view.shape[1])
             throw std::invalid_argument("invalid directional provider shapes");
         const int d = static_cast<int>(a.view.shape[1]), rank = static_cast<int>(b.view.shape[2]);
-        const auto m = sparrow::srom::coefficient_count(rank,order);
+        const auto m = honeycomb::uq::coefficient_count(rank,order);
         if (out.view.shape[0] != a.view.shape[0] || static_cast<std::size_t>(out.view.shape[1]) != m)
             throw std::invalid_argument("directional output shape mismatch");
         const auto n = static_cast<std::size_t>(a.view.shape[0]);
         std::vector<double> coefficients;
         {
             ReleaseGIL unlocked;
-            using namespace sparrow::srom::models;
+            using namespace honeycomb::uq::models;
             if (std::strcmp(name,"polynomial") == 0 && d == 2)
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Polynomial{});
             else if (std::strcmp(name,"ishigami") == 0 && d == 3)
@@ -745,7 +745,7 @@ PyMethodDef methods[] = {
     {"generate_jets", generate_jets, METH_VARARGS, "Generate jets using the external SPARROW library."},
     {nullptr,nullptr,0,nullptr}
 };
-PyModuleDef module = {PyModuleDef_HEAD_INIT, "_core", "SPARROW-SROM CPU core.", -1, methods};
+PyModuleDef module = {PyModuleDef_HEAD_INIT, "_core", "Honeycomb UQ CPU core.", -1, methods};
 } // namespace
 
 PyMODINIT_FUNC PyInit__core() { return PyModule_Create(&module); }

@@ -6,7 +6,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 from numpy.polynomial.hermite_e import hermegauss
 from numpy.polynomial.legendre import leggauss
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 try:
     import cupy  # noqa: F401

@@ -4,7 +4,7 @@ Automatic order selection and cell sampling
 Staged band refinement
 --------------------------
 
-.. autoclass:: sparrow_srom.StagedOrder
+.. autoclass:: honeycomb_uq.StagedOrder
    :members: validate, run
 
 Pass a ``StagedOrder`` as ``order`` to ``SROM.build`` or ``SROM.fit``. Every cell
@@ -16,10 +16,10 @@ implements the residual method extends its saved states instead of rerunning.
 
 .. code-block:: python
 
-   policy = ss.StagedOrder(max_order=6, atol=1e-8, rtol=0.0, seed=2)
-   surrogate = ss.SROM.build(input_srom, model, order=policy, distribution=law)
+   policy = hc.StagedOrder(max_order=6, atol=1e-8, rtol=0.0, seed=2)
+   surrogate = hc.SROM.build(input_srom, model, order=policy, distribution=law)
    surrogate.order_selection.statuses      # one per cell
-   ss.SROM.build(input_srom, model, order=surrogate.order_selection, distribution=law)  # rebuild
+   hc.SROM.build(input_srom, model, order=surrogate.order_selection, distribution=law)  # rebuild
 
 Before any model work, ``build`` freezes directions (running a ``LocalPCA`` policy
 if given), preflights every provider shape from ``base_order`` to ``max_order``,
@@ -58,7 +58,7 @@ inadequate or its tests are inconclusive below ``max_order``. With
 ``sampler="stratified"``, ``pilot_samples`` draws are split equally across cells
 and only the cells that need more draws grow. The Bonferroni divisor is fixed at the start of each round.
 
-.. autoclass:: sparrow_srom.OrderSelection
+.. autoclass:: honeycomb_uq.OrderSelection
    :members: summary
 
 ``rounds`` records, per round, the number of band tests and the normal quantile,
@@ -66,7 +66,7 @@ eligible and selected cells (``[cell, old, new, score]``), newly terminal
 statuses, pilot draws, pilot estimates of the output mean and variance, and
 cumulative construction cost. ``sampler`` holds the sampler diagnostics.
 
-.. autoclass:: sparrow_srom.CellPilot
+.. autoclass:: honeycomb_uq.CellPilot
    :members: band, score, second_moment, band_test
 
 Limitations
@@ -84,13 +84,13 @@ independent model evaluations.
 Cell samplers
 -----------------
 
-.. autoclass:: sparrow_srom.CellStratifiedSampler
+.. autoclass:: honeycomb_uq.CellStratifiedSampler
    :members: grow, points, weights, draws, estimate, mass, ess, acceptance, diagnostics
 
-.. autoclass:: sparrow_srom.IIDSampler
+.. autoclass:: honeycomb_uq.IIDSampler
    :members: grow, points, weights, draws, estimate, mass, ess, diagnostics
 
-.. autofunction:: sparrow_srom.cell_sampler
+.. autofunction:: honeycomb_uq.cell_sampler
 
 Both samplers store only in-cell draws and their weights; ``draws(k)`` counts all
 draws behind cell k's estimator, so out-of-cell draws contribute zero

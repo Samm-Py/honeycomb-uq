@@ -1,6 +1,11 @@
-# SPARROW-SROM
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo/lockup_dark.svg">
+    <img alt="Honeycomb UQ" src="docs/_static/logo/lockup_light.svg" width="460">
+  </picture>
+</h1>
 
-SPARROW-SROM is a C++/Python library for SROM-TSE: uncertainty quantification with a surrogate made of
+Honeycomb UQ is a C++/Python library for SROM-TSE: uncertainty quantification with a surrogate made of
 Taylor series expansions (TSEs) on Voronoi cells. By default the anchors come from quantizing the input law, and
 each cell's surrogate is the model's TSE at its anchor, full or along a few directions. The TSEs come from SPARROW
 or are supplied by the model. Moments, output distributions and sensitivity indices are computed on the surrogate,
@@ -50,11 +55,11 @@ From this repository's root, choose one isolated environment:
 ```bash
 # CPU
 conda env create -f environment.yml
-conda activate sparrow-srom
+conda activate honeycomb-uq
 
 # Or NVIDIA GPU (includes CPU support)
 conda env create -f environment-gpu.yml
-conda activate sparrow-srom-gpu
+conda activate honeycomb-uq-gpu
 ```
 
 Then install using your SPARROW checkout:
@@ -80,17 +85,17 @@ and the documentation; GPU tests require a real NVIDIA device.
 ## Python workflow
 
 ```python
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
-law = ss.MultivariateNormal(
+law = hc.MultivariateNormal(
     mean=[0.2, -0.3],
     covariance=[[1.0, 0.4], [0.4, 0.7]],
 )
 
-surrogate = ss.SROM.fit(
+surrogate = hc.SROM.fit(
     law,
     size=8,
-    model=ss.SparrowModel("polynomial"),
+    model=hc.SparrowModel("polynomial"),
     order=2,
     optimizer_options={"seed": 11},   # coverage anchors (default); anchors="srom" for the input-SROM optimizer
 )
@@ -108,7 +113,7 @@ Here `polynomial` is the compiled test response
 shapes before construction. The `ridge_polynomial` model supports full dimension
 20 at orders 0–2. Directional jets support ranks 1–3 at orders 0–6; see the API
 reference for physical dimensions. A C++ model can use the generic
-`sparrow::srom::full_jets<D,P>` adapter at other compiled shapes; see
+`honeycomb::uq::full_jets<D,P>` adapter at other compiled shapes; see
 [model integration](docs/MODEL_INTEGRATION.md).
 
 The initial distributions are independent products of `Normal(mean, std)` and
@@ -163,7 +168,7 @@ fits use CPU; larger location fits try the compiled GPU objective when a usable
 CUDA-enabled PyTorch build is installed (tested with 2.6.0/CUDA 12.4):
 
 ```python
-fit = ss.optimize_input_srom(law, size=1200)
+fit = hc.optimize_input_srom(law, size=1200)
 ```
 
 The full objective and analytic gradient use reusable float64 compiled kernels;
@@ -324,11 +329,11 @@ accuracy. It is the `SROM.fit` default, where the power follows a fixed Taylor o
 (q = p+1, the optimal point density for order-p errors):
 
 ```python
-anchors = ss.coverage_anchors(law, 48, seed=1)
-surrogate = ss.SROM.fit(law, size=48, model=model, order=3)          # coverage anchors
+anchors = hc.coverage_anchors(law, 48, seed=1)
+surrogate = hc.SROM.fit(law, size=48, model=model, order=3)          # coverage anchors
 ```
 
-`ss.anchor_budget(law, order=3, gain=10)` estimates the input's effective dimension
+`hc.anchor_budget(law, order=3, gain=10)` estimates the input's effective dimension
 from cheap coverage placements and recommends how many anchors a goal needs, or
 says that cells cannot localize and directional reduction should come first.
 See the [API](docs/api/optimization.rst).
@@ -337,8 +342,8 @@ Surrogates save to one portable file and load without the model; expensive
 constructions can checkpoint and resume after a crash:
 
 ```python
-surrogate.save("bracket.srom"); surrogate = ss.SROM.load("bracket.srom")
-surrogate = ss.SROM.build(anchors, model, order=3, checkpoint="run.ckpt")   # rerun to resume
+surrogate.save("bracket.srom"); surrogate = hc.SROM.load("bracket.srom")
+surrogate = hc.SROM.build(anchors, model, order=3, checkpoint="run.ckpt")   # rerun to resume
 ```
 
 See the [API](docs/api/persistence.rst).
@@ -365,14 +370,14 @@ for a 20-D ridge polynomial. Local PCA and active subspaces select bases automat
 ### Local covariance directions
 
 ```python
-policy = ss.LocalPCA(variance_fraction=0.99, geometry_samples=8192,
+policy = hc.LocalPCA(variance_fraction=0.99, geometry_samples=8192,
                      max_geometry_samples=32768, seed=701)
 selection = policy.select(input_srom, law)
-surrogate = ss.SROM.build(input_srom, model, order=2, directions=selection,
+surrogate = hc.SROM.build(input_srom, model, order=2, directions=selection,
                           distribution=law)
 ```
 
-`ss.ActiveSubspace(...)` selects response-driven directions instead: the dominant
+`hc.ActiveSubspace(...)` selects response-driven directions instead: the dominant
 eigenvectors of the gradient covariance, from order-1 jets. They find structure
 input PCA cannot, for example a ridge-like response of isotropic inputs.
 `build` and `fit` also accept `directions=policy` directly. Selection uses separate
@@ -423,8 +428,8 @@ instead of rerunning the model. The state stays inside the model. See
 ### Automatic order selection
 
 ```python
-policy = ss.StagedOrder(max_order=6, atol=1e-8, rtol=0.0, seed=2)
-surrogate = ss.SROM.build(input_srom, model, order=policy, distribution=law)
+policy = hc.StagedOrder(max_order=6, atol=1e-8, rtol=0.0, seed=2)
+surrogate = hc.SROM.build(input_srom, model, order=policy, distribution=law)
 surrogate.order_selection.statuses
 ```
 
@@ -473,5 +478,5 @@ See the [API](docs/api/sensitivity.rst).
 
 ## License
 
-SPARROW-SROM is under the Apache License v2.0 with LLVM Exceptions, like SPARROW; see [LICENSE](LICENSE).
+Honeycomb UQ is under the Apache License v2.0 with LLVM Exceptions, like SPARROW; see [LICENSE](LICENSE).
 Copyright (c) 2026 The University of Texas at San Antonio.

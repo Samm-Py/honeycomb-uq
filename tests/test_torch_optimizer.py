@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 import numpy as np
 from numpy.testing import assert_allclose
-import sparrow_srom as ss
-from sparrow_srom.optimizer import _SmoothObjective
+import honeycomb_uq as ss
+from honeycomb_uq.optimizer import _SmoothObjective
 
 torch = None
 if importlib.util.find_spec("torch") is not None:
@@ -19,7 +19,7 @@ CUDA = torch is not None and torch.cuda.is_available()
 
 class OptionalBackendTests(unittest.TestCase):
     def test_default_import_does_not_load_torch(self):
-        subprocess.run([sys.executable, "-c", "import sys; import sparrow_srom as ss; "
+        subprocess.run([sys.executable, "-c", "import sys; import honeycomb_uq as ss; "
                         "ss.optimize_input_srom(ss.Independent([ss.Normal(0, 1)]), 3); "
                         "assert 'torch' not in sys.modules"], check=True)
 
@@ -48,7 +48,7 @@ class CompiledObjectiveTests(unittest.TestCase):
         self.assertLess(fit.diagnostics["objective"], fit.diagnostics["initial_objective"])
 
     def check(self, obj, z):
-        from sparrow_srom._torch_objective import TorchObjective
+        from honeycomb_uq._torch_objective import TorchObjective
         backend = TorchObjective(obj)
         value, gradient = backend.evaluate(z)
         expected, reference = obj.evaluate(z)
@@ -130,7 +130,7 @@ class CompiledObjectiveTests(unittest.TestCase):
     def test_compilation_time_counts_toward_budget(self):
         # Clock jumps during the first full evaluation, as a long compile would.
         clock = iter([0., 0., 0., 10.])
-        with patch("sparrow_srom.optimizer.perf_counter", side_effect=lambda: next(clock, 10.)):
+        with patch("honeycomb_uq.optimizer.perf_counter", side_effect=lambda: next(clock, 10.)):
             fit = ss.optimize_input_srom(ss.MultivariateNormal(np.zeros(3), np.eye(3)), 7,
                                          objective_backend="torch-cuda", max_seconds=1.)
         self.assertEqual(fit.diagnostics["status"], "time_budget_exhausted")

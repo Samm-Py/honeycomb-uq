@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 from numpy.testing import assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 MEAN, VARIANCE = 3.56, 14.69       # the correlated quadratic under its Gaussian law
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 import numpy as np
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 class QuadraticForm:
@@ -24,7 +24,7 @@ class QuadraticForm:
     def jets(self, anchors, order):
         return self.directional_jets(anchors,np.tile(np.eye(anchors.shape[1]),(len(anchors),1,1)),order)
     def directional_jets(self, anchors, bases, order):
-        layout = ss.multi_indices(bases.shape[2],order)
+        layout = hc.multi_indices(bases.shape[2],order)
         result = np.zeros((len(anchors),len(layout)))
         for k,(anchor,basis) in enumerate(zip(anchors,bases)):
             c0 = anchor @ self.matrix @ anchor
@@ -43,13 +43,13 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # [geometry]
     rotation, _ = np.linalg.qr(np.random.default_rng(10).normal(size=(3,3)))
     variances = np.array([1.,.04,.0004])
-    law = ss.MultivariateNormal(np.zeros(3),rotation @ np.diag(variances) @ rotation.T)
+    law = hc.MultivariateNormal(np.zeros(3),rotation @ np.diag(variances) @ rotation.T)
     # Sample candidate locations jointly, then optimize their SROM probabilities.
-    input_srom = ss.optimize_input_srom(
+    input_srom = hc.optimize_input_srom(
         law,size=8,initial_support=law.sample(8,11),optimize_locations=False,
         seed=11,max_iterations=150,max_evaluations=500,max_seconds=None,
     )
-    selector = ss.LocalPCA(
+    selector = hc.LocalPCA(
         variance_fraction=.99,geometry_samples=8192,max_geometry_samples=32768,
         min_cell_samples=64,batch_size=2048,seed=701,
     )
@@ -58,7 +58,7 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # [/geometry]
 
     # [responses]
-    ordinary = ss.SparrowModel('quadratic')
+    ordinary = hc.SparrowModel('quadratic')
     low_variance_direction = rotation[:,-1]
     sensitive_matrix = np.outer(low_variance_direction,low_variance_direction)/variances[-1]
     sensitive = QuadraticForm(sensitive_matrix)
@@ -67,9 +67,9 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     surrogates = {}
     for name,provider in providers.items():
         surrogates[name] = {
-            'full':ss.SROM.build(input_srom,provider,order=2,distribution=law,max_model_evaluations=8,
+            'full':hc.SROM.build(input_srom,provider,order=2,distribution=law,max_model_evaluations=8,
                                  metric="physical"),
-            'pca':ss.SROM.build(input_srom,provider,order=2,directions=selected,
+            'pca':hc.SROM.build(input_srom,provider,order=2,directions=selected,
                                distribution=law,max_model_evaluations=8,metric="physical"),
         }
     # [/responses]

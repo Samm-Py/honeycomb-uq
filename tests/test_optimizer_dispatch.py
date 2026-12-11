@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import numpy as np
 from numpy.testing import assert_array_equal
-import sparrow_srom as ss
-from sparrow_srom.optimizer import _auto_objective_backend
+import honeycomb_uq as ss
+from honeycomb_uq.optimizer import _auto_objective_backend
 
 
 class DispatchTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class DispatchTests(unittest.TestCase):
                                  "numpy")
 
     def test_small_and_explicit_cpu_fits_do_not_probe_gpu(self):
-        with patch("sparrow_srom.optimizer._make_torch_objective", side_effect=AssertionError("GPU probe")):
+        with patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=AssertionError("GPU probe")):
             small = ss.optimize_input_srom(self.law(), 7, max_iterations=10)
             cpu = ss.optimize_input_srom(self.law(), 7, objective_backend="numpy", max_iterations=10)
         self.assertEqual(small.diagnostics["requested_objective_backend"], "auto")
@@ -41,8 +41,8 @@ class DispatchTests(unittest.TestCase):
         reference = ss.optimize_input_srom(self.law(), 7, objective_backend="numpy", max_iterations=10)
         for error in (ImportError("no torch"), RuntimeError("CUDA unavailable"),
                       OSError("compiler unavailable")):
-            with patch("sparrow_srom.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
-                    patch("sparrow_srom.optimizer._make_torch_objective", side_effect=error) as make:
+            with patch("honeycomb_uq.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
+                    patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=error) as make:
                 fit = ss.optimize_input_srom(self.law(), 7, max_iterations=10)
             self.assertEqual(make.call_count, 1)
             self.assertEqual(fit.diagnostics["objective_backend"], "numpy")
@@ -63,8 +63,8 @@ class DispatchTests(unittest.TestCase):
                         raise RuntimeError("device failure after setup")
                     return obj.evaluate(z)
                 return SimpleNamespace(evaluate=evaluate)
-            with patch("sparrow_srom.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
-                    patch("sparrow_srom.optimizer._make_torch_objective", side_effect=make):
+            with patch("honeycomb_uq.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
+                    patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=make):
                 fit = ss.optimize_input_srom(self.law(), 7, max_iterations=10)
             self.assertEqual(len(calls), 3)
             self.assertEqual(fit.diagnostics["objective_backend"], "numpy")
@@ -81,15 +81,15 @@ class DispatchTests(unittest.TestCase):
                     raise RuntimeError("device failed")
                 return obj.evaluate(z)
             return SimpleNamespace(evaluate=evaluate)
-        with patch("sparrow_srom.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
-                patch("sparrow_srom.optimizer._make_torch_objective", side_effect=make):
+        with patch("honeycomb_uq.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
+                patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=make):
             fit = ss.optimize_input_srom(self.law(), 7, max_evaluations=3)
         self.assertEqual(fit.diagnostics["status"], "evaluation_budget_exhausted")
         self.assertEqual(fit.diagnostics["evaluations"], 3)
         self.assertFalse(fit.diagnostics["converged"])
 
     def test_explicit_gpu_failure_propagates(self):
-        with patch("sparrow_srom.optimizer._make_torch_objective", side_effect=RuntimeError("GPU unavailable")):
+        with patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=RuntimeError("GPU unavailable")):
             with self.assertRaisesRegex(RuntimeError, "GPU unavailable"):
                 ss.optimize_input_srom(self.law(), 7, objective_backend="torch-cuda")
 
@@ -104,9 +104,9 @@ class DispatchTests(unittest.TestCase):
                         raise RuntimeError("device failed")
                     return obj.evaluate(z)
                 return SimpleNamespace(evaluate=evaluate)
-            with patch("sparrow_srom.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
-                    patch("sparrow_srom.optimizer._make_torch_objective", side_effect=make), \
-                    patch("sparrow_srom.optimizer.perf_counter",
+            with patch("honeycomb_uq.optimizer._auto_objective_backend", return_value=("torch-cuda", "test")), \
+                    patch("honeycomb_uq.optimizer._make_torch_objective", side_effect=make), \
+                    patch("honeycomb_uq.optimizer.perf_counter",
                           side_effect=lambda: 10. if state["failed"] else 0.):
                 fit = ss.optimize_input_srom(self.law(), 7, max_seconds=5.,
                     cancellation=(lambda: state["failed"]) if cancelling else None)

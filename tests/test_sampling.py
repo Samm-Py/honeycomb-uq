@@ -4,8 +4,8 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 from scipy import stats
-import sparrow_srom as ss
-from sparrow_srom.sampling import CellStratifiedSampler, IIDSampler
+import honeycomb_uq as ss
+from honeycomb_uq.sampling import CellStratifiedSampler, IIDSampler
 
 
 def nearest(anchors):
@@ -42,7 +42,7 @@ class LogDensityTests(unittest.TestCase):
 
 class StratifiedSamplerTests(unittest.TestCase):
     def test_nearest_other_gaps_across_blocks_and_large_offsets(self):
-        from sparrow_srom.sampling import _nearest_other_distances
+        from honeycomb_uq.sampling import _nearest_other_distances
         rng = np.random.default_rng(91)
         # Include partial blocks, metric scaling and offsets where the
         # squared-norm identity would lose small inter-anchor distances.
@@ -55,7 +55,7 @@ class StratifiedSamplerTests(unittest.TestCase):
                 assert_allclose(_nearest_other_distances(anchors), expected, rtol=2e-15, atol=0)
 
     def test_weighted_proposals_match_previous_spacing_and_draws(self):
-        from sparrow_srom import sampling
+        from honeycomb_uq import sampling
         rng = np.random.default_rng(32)
         law = ss.MultivariateNormal([0., 0., 0.], np.diag([.04, 1., 25.]))
         anchors = rng.normal(size=(65, 3))*[.2, 1., 5.]

@@ -21,8 +21,8 @@ def worker(config):
     from scipy.spatial import cKDTree
     from unittest.mock import patch
     sys.path.insert(0, str(ROOT / "python"))
-    import sparrow_srom as ss
-    from sparrow_srom.optimizer import _SmoothObjective, _slsqp_workspace_bytes
+    import honeycomb_uq as ss
+    from honeycomb_uq.optimizer import _SmoothObjective, _slsqp_workspace_bytes
     from reference import ReferenceObjective
 
     d, k = config["dimension"], config["anchors"]
@@ -72,7 +72,7 @@ def worker(config):
         if method == "reference-slsqp":
             # Identical current orchestration, original objective implementation.
             # This isolates the objective improvement; it is not the old package.
-            with patch("sparrow_srom.optimizer._SmoothObjective", ReferenceObjective):
+            with patch("honeycomb_uq.optimizer._SmoothObjective", ReferenceObjective):
                 fit = ss.optimize_input_srom(law, k, **kwargs)
         else:
             fit = ss.optimize_input_srom(law, k, **kwargs)
@@ -145,7 +145,7 @@ def main():
         "platform": platform.platform(), "threads": args.threads,
         "seeds": args.seeds, "repeats": args.repeats, "worker_timeout": args.worker_timeout,
         "source_hashes": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-                          for path in (ROOT / "python/sparrow_srom/optimizer.py", Path(__file__),
+                          for path in (ROOT / "python/honeycomb_uq/optimizer.py", Path(__file__),
                                        Path(__file__).with_name("reference.py"))},
         "results": [],
     }

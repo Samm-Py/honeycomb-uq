@@ -1,7 +1,7 @@
-SPARROW-SROM documentation
+Honeycomb UQ documentation
 ==============================
 
-SPARROW-SROM builds local Taylor surrogates around optimized stochastic reduced
+Honeycomb UQ builds local Taylor surrogates around optimized stochastic reduced
 order model (SROM) points. SPARROW supplies full or mixed directional derivative jets, and a C++ core
 selects the nearest anchor and evaluates its polynomial. Python connects input
 distributions, optimization, model construction, and output statistics.

@@ -1,7 +1,7 @@
 Input SROM optimization
 ===========================
 
-.. autoclass:: sparrow_srom.InputSROM
+.. autoclass:: honeycomb_uq.InputSROM
 
 ``support`` has shape ``(n_anchors, dimension)`` and ``probabilities`` has shape
 ``(n_anchors,)``. Arrays are copied and marked read-only. Probabilities must be
@@ -10,7 +10,7 @@ invalid weights are not silently normalized. Optional ``diagnostics`` holds
 input-fitting metadata. Duplicate locations can be represented here but are
 rejected when finalizing a surrogate.
 
-.. autofunction:: sparrow_srom.optimize_input_srom
+.. autofunction:: honeycomb_uq.optimize_input_srom
 
 Important options
 ---------------------
@@ -128,8 +128,8 @@ cache directories before starting Python, for example:
 
 .. code-block:: bash
 
-   export TORCHINDUCTOR_CACHE_DIR="$HOME/.cache/sparrow-srom/inductor"
-   export TRITON_CACHE_DIR="$HOME/.cache/sparrow-srom/triton"
+   export TORCHINDUCTOR_CACHE_DIR="$HOME/.cache/honeycomb-uq/inductor"
+   export TRITON_CACHE_DIR="$HOME/.cache/honeycomb-uq/triton"
 
 PyTorch manages these caches; the library does not change global cache settings.
 Cache reuse depends on compatible PyTorch/Triton versions and hardware and
@@ -221,7 +221,7 @@ anchor or establish zero mass for its Voronoi cell.
 Coverage-based anchor placement
 -------------------------------
 
-.. autofunction:: sparrow_srom.coverage_anchors
+.. autofunction:: honeycomb_uq.coverage_anchors
 
 The input-SROM optimizer matches the input law's marginal CDFs and moments. In
 the comparisons recorded in UQ_DESIGN.md ("Anchor placement by goal"), that
@@ -238,9 +238,9 @@ masses under the law.
 
 .. code-block:: python
 
-   anchors = ss.coverage_anchors(law, 48, seed=1)                  # power 4, anchor at the mean
-   surrogate = ss.SROM.build(anchors, model, order=3, distribution=law)
-   surrogate = ss.SROM.fit(law, size=48, model=model, order=3)       # coverage is the fit default
+   anchors = hc.coverage_anchors(law, 48, seed=1)                  # power 4, anchor at the mean
+   surrogate = hc.SROM.build(anchors, model, order=3, distribution=law)
+   surrogate = hc.SROM.fit(law, size=48, model=model, order=3)       # coverage is the fit default
 
 **Defaults** (confirmed with the user, 2026-10-02):
 
@@ -294,9 +294,9 @@ reproduces the comparisons.
 Locality and anchor budgets
 ---------------------------
 
-.. autofunction:: sparrow_srom.anchor_budget
+.. autofunction:: honeycomb_uq.anchor_budget
 
-.. autoclass:: sparrow_srom.AnchorBudget
+.. autoclass:: honeycomb_uq.AnchorBudget
 
 Each anchor's Taylor polynomial is accurate near the anchor, so what matters is
 how close typical inputs lie to their own anchor compared with the mean, where an
@@ -339,6 +339,6 @@ inside, the subspace barely meets the support and placement stops with an error.
 
 .. code-block:: python
 
-   ss.anchor_budget(law, order=3, gain=10).message
-   selection = ss.ActiveSubspace(gradient_samples=200).select(seed_anchors, law, model)
-   anchors = ss.coverage_anchors(law, 16, directions=selection)
+   hc.anchor_budget(law, order=3, gain=10).message
+   selection = hc.ActiveSubspace(gradient_samples=200).select(seed_anchors, law, model)
+   anchors = hc.coverage_anchors(law, 16, directions=selection)

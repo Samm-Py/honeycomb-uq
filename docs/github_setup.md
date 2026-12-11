@@ -1,6 +1,6 @@
 # GitHub setup
 
-The repository is public at [Samm-Py/sparrow-srom](https://github.com/Samm-Py/sparrow-srom), under the
+The repository is public at [Samm-Py/honeycomb-uq](https://github.com/Samm-Py/honeycomb-uq), under the
 Apache License v2.0 with LLVM Exceptions (see `LICENSE` at the repository root). SPARROW is an external
 dependency, public at [ORNL-MDF/Sparrow](https://github.com/ORNL-MDF/Sparrow). The workflow checks it out
 without credentials, pinned to `bc95a4e32804bd3db0d4c2c5c4fdea658456c197` (also the revision in the installation guide).

@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
-import sparrow_srom as ss
-from sparrow_srom.anchors import _nearest
+import honeycomb_uq as ss
+from honeycomb_uq.anchors import _nearest
 
 
 class CoverageAnchorTests(unittest.TestCase):
@@ -295,7 +295,7 @@ class RestartTests(unittest.TestCase):
                 assert_array_equal(again.probabilities, plain[s].probabilities)
 
     def test_module_default_and_validation(self):
-        from sparrow_srom import anchors
+        from honeycomb_uq import anchors
         self.assertEqual((anchors.DEFAULT_RESTARTS, anchors.DEFAULT_RESTART_THRESHOLD), (0, 0.1))
         self.assertIsNone(ss.coverage_anchors(self.law, 8, seed=0).diagnostics["restart_objectives"])
         try:

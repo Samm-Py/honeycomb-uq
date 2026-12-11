@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 import numpy as np
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 def ridge_basis(d=20):
@@ -23,18 +23,18 @@ def model_values(x, basis):
 def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # [construction]
     d, size = 20, 12
-    law = ss.MultivariateNormal(np.zeros(d), np.eye(d))
+    law = hc.MultivariateNormal(np.zeros(d), np.eye(d))
     basis = ridge_basis(d)
     started = perf_counter()
-    input_srom = ss.optimize_input_srom(
+    input_srom = hc.optimize_input_srom(
         law, size=size, seed=11, max_seconds=None,
         max_iterations=30, max_evaluations=100,
     )
     input_seconds = perf_counter()-started
-    model = ss.SparrowModel("ridge_polynomial")
-    full = ss.SROM.build(input_srom, model, order=2, distribution=law,
+    model = hc.SparrowModel("ridge_polynomial")
+    full = hc.SROM.build(input_srom, model, order=2, distribution=law,
                          max_model_evaluations=size)
-    reduced = ss.SROM.build(input_srom, model, order=2, directions=basis,
+    reduced = hc.SROM.build(input_srom, model, order=2, directions=basis,
                             distribution=law, max_model_evaluations=size)
     # [/construction]
 
@@ -42,10 +42,10 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # Explicit choices illustrate the API; these are not automatic selections.
     local_orders = [k % 3 for k in range(size)]
     local_bases = [basis[:, :1] if k % 2 else basis for k in range(size)]
-    variable = ss.SROM.build(input_srom, model, order=local_orders,
+    variable = hc.SROM.build(input_srom, model, order=local_orders,
                              directions=local_bases, distribution=law,
                              max_model_evaluations=size)
-    rank_one = ss.SROM.build(input_srom, model, order=2, directions=basis[:, :1],
+    rank_one = hc.SROM.build(input_srom, model, order=2, directions=basis[:, :1],
                              distribution=law, max_model_evaluations=size)
     # [/variable]
 

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 def model_values(x):
@@ -12,8 +12,8 @@ def model_values(x):
 
 def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # [input_fit]
-    law = ss.Independent([ss.Uniform(-np.pi, np.pi)] * 3)
-    input_srom = ss.optimize_input_srom(
+    law = hc.Independent([hc.Uniform(-np.pi, np.pi)] * 3)
+    input_srom = hc.optimize_input_srom(
         law, size=32, seed=11, max_seconds=None,
         max_iterations=150, max_evaluations=500,
     )
@@ -29,8 +29,8 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     reports, predictions = [], {}
     # [comparison]
     for order in (2, 4, 6):
-        surrogate = ss.SROM.build(
-            input_srom, ss.SparrowModel("ishigami"), order=order,
+        surrogate = hc.SROM.build(
+            input_srom, hc.SparrowModel("ishigami"), order=order,
             distribution=law, max_model_evaluations=32,
         )
         prediction = surrogate.predict(validation)
@@ -97,7 +97,7 @@ def plot(output_dir, reports, truth, prediction):
     axes[1].set(xlabel="Original model", ylabel="Surrogate", title="Order 6: all validation points")
     axes[1].legend(fontsize=8)
     # Raster output bounds the size of the 20,000-point scatter in the site.
-    fig.savefig(output_dir / "ishigami.png", dpi=150, metadata={"Software": "SPARROW-SROM tutorial"})
+    fig.savefig(output_dir / "ishigami.png", dpi=150, metadata={"Software": "Honeycomb UQ tutorial"})
     plt.close(fig)
 
 

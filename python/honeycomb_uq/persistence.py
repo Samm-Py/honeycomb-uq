@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from .distributions import MARGINALS, Empirical, Independent, MultivariateNormal
 
-FORMAT = "sparrow-srom"
+FORMAT = "sparrow-srom"     # the file format's tag, kept from the library's first name: older files load
 FORMAT_VERSION = 2   # 2 (2026-10-02): adds the cell lookup metric; version-1 files used physical cells
 CONVENTION = "normalized D^alpha f / alpha!, graded by total order, multi_indices ordering (v1)"
 
@@ -68,14 +68,14 @@ def _read(path, kind):
     try:
         handle = open(path, "rb")
     except OSError as error:
-        raise ValueError(f"{path} is not a readable SPARROW-SROM file: {error}") from error
+        raise ValueError(f"{path} is not a readable Honeycomb UQ file: {error}") from error
     with handle:   # opened here so a failed parse cannot leak the file
         try:
             data = np.load(handle, allow_pickle=False)
         except (OSError, ValueError, EOFError, zipfile.BadZipFile) as error:
-            raise ValueError(f"{path} is not a readable SPARROW-SROM file: {error}") from error
+            raise ValueError(f"{path} is not a readable Honeycomb UQ file: {error}") from error
         if not hasattr(data, "files") or "metadata" not in data.files or "metadata_sha256" not in data.files:
-            raise ValueError(f"{path} is not a SPARROW-SROM file")
+            raise ValueError(f"{path} is not a Honeycomb UQ file")
         try:
             text = str(data["metadata"][()])
             if sha256(text.encode()).hexdigest() != str(data["metadata_sha256"][()]):
@@ -85,10 +85,10 @@ def _read(path, kind):
         except (OSError, ValueError, EOFError, zipfile.BadZipFile) as error:
             raise ValueError(f"{path} is corrupted: {error}") from error
     if metadata.get("format") != FORMAT:
-        raise ValueError(f"{path} is not a SPARROW-SROM file")
+        raise ValueError(f"{path} is not a Honeycomb UQ file")
     if metadata.get("format_version", 0) > FORMAT_VERSION:
         raise ValueError(f"{path} uses format version {metadata['format_version']}; this library reads up to "
-                         f"{FORMAT_VERSION}. Upgrade sparrow_srom to load it.")
+                         f"{FORMAT_VERSION}. Upgrade honeycomb_uq to load it.")
     if metadata.get("kind") != kind:
         raise ValueError(f"{path} is a {metadata.get('kind')} file, not a {kind}")
     checksums = metadata["checksums"]

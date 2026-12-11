@@ -1,8 +1,8 @@
-#include "sparrow_srom/prepared.hpp"
+#include "honeycomb_uq/prepared.hpp"
 #include <future>
 #include <stdexcept>
 
-using namespace sparrow::srom;
+using namespace honeycomb::uq;
 void require(bool ok) { if (!ok) throw std::runtime_error("prepared native check failed"); }
 
 int main() {

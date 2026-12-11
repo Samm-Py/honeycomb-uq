@@ -1,7 +1,7 @@
 Validation against the original model
 =======================================
 
-.. automethod:: sparrow_srom.SROM.validate
+.. automethod:: honeycomb_uq.SROM.validate
 
 Every statistic in this library describes the surrogate, and its interval covers
 only sampling error. ``validate`` measures how far the surrogate is from the
@@ -103,5 +103,5 @@ at least ``tolerance_level`` (default 0.95) of points have
 "seed": 46})`` runs the same step after construction with the model ``fit``
 already has, and attaches the report as ``surrogate.validation``.
 
-.. autoclass:: sparrow_srom.ValidationReport
+.. autoclass:: honeycomb_uq.ValidationReport
    :members: summary

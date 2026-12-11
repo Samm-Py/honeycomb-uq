@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-import sparrow_srom as ss
-from sparrow_srom.sampling import cell_sampler
-from sparrow_srom.sensitivity import dependence_scheme
-from sparrow_srom.surrogate import lookup_weights
+import honeycomb_uq as ss
+from honeycomb_uq.sampling import cell_sampler
+from honeycomb_uq.sensitivity import dependence_scheme
+from honeycomb_uq.surrogate import lookup_weights
 
 
 def two_modes(n, seed=0):

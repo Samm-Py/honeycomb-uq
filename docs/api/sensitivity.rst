@@ -4,7 +4,7 @@ Sensitivity analysis
 Sobol indices
 -------------
 
-.. automethod:: sparrow_srom.SROM.sobol_indices
+.. automethod:: honeycomb_uq.SROM.sobol_indices
 
 Sobol indices describe the surrogate under its declared input law; the original
 model is never called, so surrogate error carries into the indices. Estimates are
@@ -75,19 +75,19 @@ and the correlated case from 2.2 s to 0.72 s. A batch holds at most
 ``batch_rows`` base rows, capped so that A's distance table stays under 64 MiB.
 ``backend="cuda"`` evaluates every partner on the GPU with full lookup.
 
-.. autoclass:: sparrow_srom.SobolIndices
+.. autoclass:: honeycomb_uq.SobolIndices
 
 ``evaluations`` counts surrogate evaluations over all replicates.
 ``diagnostics`` records the backend, threads, lookup, batch rows, output shift
 (the first batch mean; the estimators are shift invariant), standard-error
 method, evaluations per row, and elapsed time.
 
-.. autofunction:: sparrow_srom.dependence_scheme
+.. autofunction:: honeycomb_uq.dependence_scheme
 
 Shapley effects
 ---------------
 
-.. automethod:: sparrow_srom.SROM.shapley_effects
+.. automethod:: honeycomb_uq.SROM.shapley_effects
 
 Shapley effects divide :math:`\mathrm{Var}(Y)` among the inputs, including
 interaction and dependence contributions. They are nonnegative in exact
@@ -151,4 +151,4 @@ correlated ones. Points are drawn in chunks of whole permutations from
 separate permutation, outer, and inner streams. Changing ``batch_rows`` or
 ``threads`` therefore changes only rounding.
 
-.. autoclass:: sparrow_srom.ShapleyEffects
+.. autoclass:: honeycomb_uq.ShapleyEffects

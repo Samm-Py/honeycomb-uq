@@ -62,10 +62,10 @@ This small example is also executed by the documentation's doctest builder:
 
 .. doctest::
 
-   >>> ss.multi_indices(2, 2).tolist()
+   >>> hc.multi_indices(2, 2).tolist()
    [[0, 0], [1, 0], [0, 1], [2, 0], [1, 1], [0, 2]]
-   >>> support = ss.InputSROM([[0.0]], [1.0])
-   >>> constant = ss.SROM.from_jets(support, [[3.0]], order=0)
+   >>> support = hc.InputSROM([[0.0]], [1.0])
+   >>> constant = hc.SROM.from_jets(support, [[3.0]], order=0)
    >>> constant.predict([[0.0], [2.0]]).tolist()
    [3.0, 3.0]
 

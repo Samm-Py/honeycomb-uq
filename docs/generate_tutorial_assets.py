@@ -17,8 +17,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 # Matplotlib configuration/cache writes remain outside user/global configuration.
-os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "sparrow_srom_mpl"))
-import sparrow_srom as ss
+os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "honeycomb_uq_mpl"))
+import honeycomb_uq as hc
 
 
 def main():
@@ -34,11 +34,11 @@ def main():
         "description": "Generated tutorial snapshots; not a paper benchmark study.",
         "python": platform.python_version(),
         "versions": {name: importlib.metadata.version(name) for name in ("numpy", "scipy", "matplotlib")},
-        "sparrow_srom": ss.__version__,
-        "module_sha256": hashlib.sha256(Path(ss._core.__file__).read_bytes()).hexdigest(),
+        "honeycomb_uq": hc.__version__,
+        "module_sha256": hashlib.sha256(Path(hc._core.__file__).read_bytes()).hexdigest(),
         "python_sources_sha256": {
             str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in sorted((ROOT / "python" / "sparrow_srom").glob("*.py"))
+            for path in sorted((ROOT / "python" / "honeycomb_uq").glob("*.py"))
         },
         "generator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "tutorials": {},

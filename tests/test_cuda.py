@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 
 def available():

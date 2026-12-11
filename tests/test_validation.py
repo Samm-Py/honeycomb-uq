@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 from scipy import stats
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 
 def linear_cells():

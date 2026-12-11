@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"examples"))
 from tutorial_directional import ridge_basis  # noqa: E402

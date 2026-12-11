@@ -1,4 +1,4 @@
-"""SPARROW-SROM: full and mixed directional cell Taylor surrogates."""
+"""Honeycomb UQ: full and mixed directional cell Taylor surrogates."""
 from .distributions import (Beta, Empirical, Exponential, Gamma, Gumbel, Independent, Lognormal, MultivariateNormal, Normal,
                             Triangular, Uniform, Weibull)
 from .optimizer import InputSROM, optimize_input_srom
@@ -12,6 +12,7 @@ from .sensitivity import (ShapleyEffects, SobolIndices, dependence_scheme, model
 from .output import OutputDistribution
 from .validation import ValidationReport
 from .anchors import AnchorBudget, anchor_budget, coverage_anchors
+from .study import DivergedError, Request, Run, Study, problem
 
 __all__ = ["Independent", "MultivariateNormal", "Empirical", "Normal", "Uniform", "Lognormal", "Gamma", "Exponential",
            "Beta", "Triangular", "Gumbel", "Weibull", "InputSROM",
@@ -20,5 +21,6 @@ __all__ = ["Independent", "MultivariateNormal", "Empirical", "Normal", "Uniform"
            "StagedOrder", "OrderSelection", "CellPilot",
            "CellStratifiedSampler", "IIDSampler", "cell_sampler", "PreparedPoints",
            "ShapleyEffects", "SobolIndices", "dependence_scheme", "model_sobol_indices", "model_shapley_effects", "OutputDistribution",
-           "ValidationReport", "coverage_anchors", "anchor_budget", "AnchorBudget"]
+           "ValidationReport", "coverage_anchors", "anchor_budget", "AnchorBudget",
+           "Study", "problem", "Run", "Request", "DivergedError"]
 __version__ = "0.1.0"

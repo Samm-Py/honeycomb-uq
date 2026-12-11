@@ -7,7 +7,7 @@ differentiated. There are three integration paths.
 ## Compiled example models
 
 `SparrowModel(name)` dispatches to scalar-templated C++ models in
-`include/sparrow_srom/sparrow_adapter.hpp`. The Python registry currently contains
+`include/honeycomb_uq/sparrow_adapter.hpp`. The Python registry currently contains
 `polynomial` (2 inputs), `ishigami` (3), `exp` (1), and `quadratic` (1–3), for
 orders 0–6. `preflight(dimension, order)` rejects unsupported combinations.
 The `ridge_polynomial` tutorial model additionally supports dimension 20 at
@@ -16,14 +16,14 @@ full orders 0–2. Order zero evaluates the scalar part without seeding nonexist
 ## Your own C++ model
 
 ```cpp
-#include "sparrow_srom/sparrow_adapter.hpp"
+#include "honeycomb_uq/sparrow_adapter.hpp"
 
 auto model = [](const auto& x) {
     return x[0]*x[0]*x[1] + x[1]*x[1]*x[1];
 };
 std::vector<double> anchors = {-1.0, 0.0, 1.0, 2.0};
-auto coefficients = sparrow::srom::full_jets<2, 3>(anchors.data(), 2, model);
-sparrow::srom::FullAtlas atlas(2, 2, 3, anchors, coefficients);
+auto coefficients = honeycomb::uq::full_jets<2, 3>(anchors.data(), 2, model);
+honeycomb::uq::FullAtlas atlas(2, 2, 3, anchors, coefficients);
 ```
 
 The model receives `std::array<oti::otinum<D,P>,D>`. Use scalar-generic arithmetic
@@ -42,11 +42,11 @@ that is not part of the Python registry. Automated plugin compilation is deferre
 ## External normalized jets
 
 ```python
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
-support = ss.InputSROM([[0.0, 0.0]], [1.0])
+support = hc.InputSROM([[0.0, 0.0]], [1.0])
 # Basis: 1, dx0, dx1, dx0^2, dx0*dx1, dx1^2
-surrogate = ss.SROM.from_jets(
+surrogate = hc.SROM.from_jets(
     support, [[1.0, 1.0, 2.0, 1.0, 1.0, 2.0]], order=2
 )
 ```
@@ -54,7 +54,7 @@ surrogate = ss.SROM.from_jets(
 Supply all coefficients through the requested total order. They are normalized
 Taylor coefficients `c_alpha = D^alpha f / alpha!`. Mixed terms are single
 multi-index entries; do not flatten a dense Hessian or tensor into this array.
-`ss.multi_indices(dimension, order)` provides the ordering. The evaluation point
+`hc.multi_indices(dimension, order)` provides the ordering. The evaluation point
 uses displacement from its nearest anchor in the same physical coordinates.
 
 For high-level construction, a provider may implement:

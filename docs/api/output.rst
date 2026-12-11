@@ -1,7 +1,7 @@
 Output CDFs and quantiles
 ===========================
 
-.. automethod:: sparrow_srom.SROM.output_distribution
+.. automethod:: honeycomb_uq.SROM.output_distribution
 
 One sample serves every threshold and probability level. The results describe
 the surrogate under its declared law; the original model is never called.
@@ -69,10 +69,10 @@ Intervals cover integration error only. Tail estimates also inherit the
 surrogate's error in its outer cells, where Taylor polynomials are evaluated
 furthest from their anchors.
 
-.. autoclass:: sparrow_srom.OutputDistribution
+.. autoclass:: honeycomb_uq.OutputDistribution
    :members: cdf_at, quantile_at, sample_kept
 
 ``diagnostics`` also records ``cell_counts`` (sample points per cell), the
 backend, threads, batch size, interval method, and elapsed time.
-:meth:`sparrow_srom.PreparedPoints.output_distribution` applies the IID
+:meth:`honeycomb_uq.PreparedPoints.output_distribution` applies the IID
 estimators to a fixed point set, which must be an IID sample of the law.

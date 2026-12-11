@@ -2,11 +2,11 @@
 #include <iostream>
 #include <random>
 #include <stdexcept>
-#include "sparrow_srom/sparrow_adapter.hpp"
+#include "honeycomb_uq/sparrow_adapter.hpp"
 
 void require(bool ok, const char* message) { if (!ok) throw std::runtime_error(message); }
 int main() {
-    using namespace sparrow::srom;
+    using namespace honeycomb::uq;
     require(coefficient_count(20,4)==10626, "coefficient count");
     auto idx = multi_indices(2,2);
     require(idx == std::vector<std::vector<int>>{{0,0},{1,0},{0,1},{2,0},{1,1},{0,2}}, "index ordering");

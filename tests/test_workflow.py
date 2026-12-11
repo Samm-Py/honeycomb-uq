@@ -5,8 +5,8 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 
-import sparrow_srom as ss
-from sparrow_srom.optimizer import _SmoothObjective
+import honeycomb_uq as ss
+from honeycomb_uq.optimizer import _SmoothObjective
 
 
 def polynomial(x):

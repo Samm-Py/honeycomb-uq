@@ -4,9 +4,9 @@
 #include <cmath>
 #include <vector>
 #include "otinum/otinum.hpp"
-#include "sparrow_srom/atlas.hpp"
+#include "honeycomb_uq/atlas.hpp"
 
-namespace sparrow::srom {
+namespace honeycomb::uq {
 
 // Any compatible scalar-templated model can use this adapter in its own C++ module.
 // Returned coefficients are already divided by alpha!; do not divide again.
@@ -112,4 +112,4 @@ struct RidgePolynomial {
     }
 };
 } // namespace models
-} // namespace sparrow::srom
+} // namespace honeycomb::uq

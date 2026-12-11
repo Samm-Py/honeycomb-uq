@@ -17,4 +17,5 @@ express. For a runnable introduction, use the :doc:`../tutorials/index` first.
    validation
    sensitivity
    persistence
+   study
    cpp

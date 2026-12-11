@@ -50,7 +50,7 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
             -DSPARROW_ROOT="$SPARROW_ROOT" \
             -DPython3_EXECUTABLE="$(command -v python)" \
-            -DSROM_PYTHON_OUTPUT_DIR="$GITHUB_WORKSPACE/python/sparrow_srom"
+            -DSROM_PYTHON_OUTPUT_DIR="$GITHUB_WORKSPACE/python/honeycomb_uq"
           # The benchmark templates (when present) are memory-intensive on hosted runners.
           cmake --build build --parallel 1
           ctest --test-dir build --output-on-failure

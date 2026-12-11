@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_distributions import fin_case_2  # noqa: E402
@@ -27,9 +27,9 @@ def linear_jets(anchors, gradient):
 class MetricTests(unittest.TestCase):
     def test_stored_marginal_statistics_match_all_families_without_refreezing(self):
         from contextlib import ExitStack
-        from sparrow_srom.surrogate import lookup_weights
-        from sparrow_srom.directions import _poincare_constant
-        from sparrow_srom.distributions import MARGINALS
+        from honeycomb_uq.surrogate import lookup_weights
+        from honeycomb_uq.directions import _poincare_constant
+        from honeycomb_uq.distributions import MARGINALS
         law = ss.Independent([ss.Normal(2., .3), ss.Uniform(-1., 4.), ss.Lognormal(.5, .2),
                               ss.Gamma(3., 2.), ss.Exponential(1.5), ss.Beta(2., 5.),
                               ss.Triangular(-2., .1, 3.)])
@@ -50,8 +50,8 @@ class MetricTests(unittest.TestCase):
 
     def test_metric_setup_keeps_custom_distribution_fallbacks(self):
         from types import SimpleNamespace
-        from sparrow_srom.surrogate import lookup_weights
-        from sparrow_srom.directions import _poincare_constant
+        from honeycomb_uq.surrogate import lookup_weights
+        from honeycomb_uq.directions import _poincare_constant
         # A third-party law need not inherit Independent or store scipy laws.
         custom = SimpleNamespace(dimension=2, marginals=(ss.Normal(2., .5), ss.Normal(-1., 3.)))
         expected, description = lookup_weights([.5, 3.], custom, 2)
@@ -153,7 +153,7 @@ class MetricTests(unittest.TestCase):
         assert_array_equal(loaded.predict(x), s.predict(x))
         # A format-1 file (written before the metric existed) loads with physical cells, as it was built.
         physical = self.surrogate("physical")
-        from sparrow_srom import persistence
+        from honeycomb_uq import persistence
         with mock.patch.object(persistence, "FORMAT_VERSION", 1):
             physical.save(path)
         old = ss.SROM.load(path)

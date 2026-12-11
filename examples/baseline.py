@@ -11,7 +11,7 @@ import platform
 from time import perf_counter
 import numpy as np
 import scipy
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 def polynomial(x):
@@ -30,7 +30,7 @@ def as_json(value):
 
 
 def run_case(law, name, model, exact_mean, exact_variance, size, orders, n_samples, n_validation):
-    input_srom=ss.optimize_input_srom(law,size,seed=11,max_seconds=None,
+    input_srom=hc.optimize_input_srom(law,size,seed=11,max_seconds=None,
                                      max_iterations=150,max_evaluations=500)
     # Independent from both input optimization and statistics integration.
     validation=law.sample(n_validation,102)
@@ -40,7 +40,7 @@ def run_case(law, name, model, exact_mean, exact_variance, size, orders, n_sampl
             "reference":{"mean":exact_mean,"variance":exact_variance},
             "validation":{"n_samples":len(validation),"seed":102},"orders":{}}
     for order in orders:
-        s=ss.SROM.build(input_srom,ss.SparrowModel(name),order=order,distribution=law)
+        s=hc.SROM.build(input_srom,hc.SparrowModel(name),order=order,distribution=law)
         # Warm up separately before timing batch prediction.
         s.predict(validation[:100])
         started=perf_counter()
@@ -84,13 +84,13 @@ def main():
     report={
         "description":"Initial workflow verification; timing is one local run, not a paper performance claim.",
         "environment":{"python":platform.python_version(),"platform":platform.platform(),
-                       "numpy":np.__version__,"scipy":scipy.__version__,"sparrow_srom":ss.__version__,
+                       "numpy":np.__version__,"scipy":scipy.__version__,"honeycomb_uq":hc.__version__,
                        "machine":platform.machine(),"processor":platform.processor()},
         "script_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "compiled_module_sha256":hashlib.sha256(Path(ss._core.__file__).read_bytes()).hexdigest(),
-        "correlated_polynomial":run_case(ss.MultivariateNormal(mu,cov),'polynomial',polynomial,
+        "compiled_module_sha256":hashlib.sha256(Path(hc._core.__file__).read_bytes()).hexdigest(),
+        "correlated_polynomial":run_case(hc.MultivariateNormal(mu,cov),'polynomial',polynomial,
                                          mean,variance,8,(2,),args.n_samples,args.validation_samples),
-        "ishigami":run_case(ss.Independent([ss.Uniform(-np.pi,np.pi)]*3),'ishigami',ishigami,
+        "ishigami":run_case(hc.Independent([hc.Uniform(-np.pi,np.pi)]*3),'ishigami',ishigami,
                             3.5,ivar,32,(2,4,6),args.n_samples,args.validation_samples),
     }
     args.output.parent.mkdir(parents=True,exist_ok=True)

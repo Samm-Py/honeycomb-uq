@@ -1,7 +1,7 @@
 Local covariance direction selection
 ========================================
 
-.. autoclass:: sparrow_srom.LocalPCA
+.. autoclass:: honeycomb_uq.LocalPCA
    :members: select
 
 ``LocalPCA(...).select(input_srom, distribution)`` returns frozen directions for
@@ -73,7 +73,7 @@ oversized choice fails; it does not silently reduce the rank or alter the basis.
 Use explicit ``select`` followed by ``build`` when you want to inspect or retain
 the geometry result before derivative preflight.
 
-.. autoclass:: sparrow_srom.DirectionSelectionError
+.. autoclass:: honeycomb_uq.DirectionSelectionError
 
 The exception exposes ``unresolved_cells`` and ``diagnostics``. No response model
 has been evaluated at this stage. Invalid configuration, invalid sampler output,
@@ -83,7 +83,7 @@ numerical failures, and storage-limit failures can instead raise ordinary
 Selection results and diagnostics
 -------------------------------------
 
-.. autoclass:: sparrow_srom.DirectionSelection
+.. autoclass:: honeycomb_uq.DirectionSelection
    :members: ranks, for_input
 
 The result holds read-only ordered support, bases, counts, cell means, and sorted
@@ -127,7 +127,7 @@ See :doc:`../tutorials/local_pca` for a response-sensitivity counterexample.
 Response-driven directions (active subspaces)
 -----------------------------------------------
 
-.. autoclass:: sparrow_srom.ActiveSubspace
+.. autoclass:: honeycomb_uq.ActiveSubspace
    :members: select
 
 Directional jets pay off for two different reasons:
@@ -150,8 +150,8 @@ found.
 
 .. code-block:: python
 
-   surrogate = ss.SROM.build(anchors, model, order=2, distribution=law,
-                             directions=ss.ActiveSubspace(gradient_samples=200))
+   surrogate = hc.SROM.build(anchors, model, order=2, distribution=law,
+                             directions=hc.ActiveSubspace(gradient_samples=200))
    surrogate.construction_diagnostics["direction_selection"]["eigenvalues"]
 
 On the 120-D implicit system with independent loads, input PCA saw no structure
@@ -194,7 +194,7 @@ smallest rank whose predicted floor is at most that relative RMSE instead:
 
 .. code-block:: python
 
-   selection = ss.ActiveSubspace(gradient_samples=200, target=0.01).select(anchors, law, model)
+   selection = hc.ActiveSubspace(gradient_samples=200, target=0.01).select(anchors, law, model)
    selection.diagnostics["rank"], selection.diagnostics["floor_at_rank"]
 
 If ``max_directions`` prevents meeting the target, the status is

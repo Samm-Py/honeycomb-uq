@@ -1,15 +1,15 @@
 """Tutorial 3: supply normalized jets and control prediction buffers."""
 import numpy as np
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 def main():
     # [coefficients]
     # f(x0, x1) = 1 + x0 + 2*x1 + x0^2 + x0*x1 + 2*x1^2
-    support = ss.InputSROM([[0.0, 0.0]], [1.0])
-    layout = ss.multi_indices(2, 2)
+    support = hc.InputSROM([[0.0, 0.0]], [1.0])
+    layout = hc.multi_indices(2, 2)
     coefficients = [[1.0, 1.0, 2.0, 1.0, 1.0, 2.0]]
-    surrogate = ss.SROM.from_jets(support, coefficients, order=2)
+    surrogate = hc.SROM.from_jets(support, coefficients, order=2)
     # [/coefficients]
 
     # [buffers]

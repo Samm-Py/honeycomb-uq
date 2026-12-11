@@ -10,10 +10,10 @@
     },
     "seed": 184,
     "source_sha256": {
-      "include/sparrow_srom/atlas.hpp": "57bd2ffe07ccd06f637ff5fb89ea2d9668b9a5a83f315c58151c651f6601e2ba",
+      "include/honeycomb_uq/atlas.hpp": "57bd2ffe07ccd06f637ff5fb89ea2d9668b9a5a83f315c58151c651f6601e2ba",
       "src/python_module.cpp": "86ca7046e0c3a78215aedf119f61b570009df64a3b289e3954c84c0322aec8e6",
-      "python/sparrow_srom/prepared.py": "b8eb908f476282e39137edd7db26126c6216087d82d9ec44ab80fda21bb0de5a",
-      "python/sparrow_srom/cuda.py": "71d2e87278862c27f09e47ea970335b68395fecc0b764ac60bd60a785a29e4a1",
+      "python/honeycomb_uq/prepared.py": "b8eb908f476282e39137edd7db26126c6216087d82d9ec44ab80fda21bb0de5a",
+      "python/honeycomb_uq/cuda.py": "71d2e87278862c27f09e47ea970335b68395fecc0b764ac60bd60a785a29e4a1",
       "benchmarks/cell_assignment/reference.cpp": "24799c2bf62cd121ef68b73c20e6d2da5b001cb589a030215dc288bd52d50e9d",
       "benchmarks/cell_assignment/run.py": "12fcc66af96987579b12c2fc7c1ef2455e4aa05fd2302a8fe7e9cda19f72dd42"
     },

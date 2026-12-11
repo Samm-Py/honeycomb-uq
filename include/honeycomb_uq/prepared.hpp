@@ -2,7 +2,7 @@
 
 #include "atlas.hpp"
 
-namespace sparrow::srom {
+namespace honeycomb::uq {
 
 // Immutable query plan. Geometry is shared, coefficients are never retained.
 // Cache budgets count owned vector payloads, not shared geometry or allocator
@@ -211,4 +211,4 @@ public:
         }
     }
 };
-} // namespace sparrow::srom
+} // namespace honeycomb::uq

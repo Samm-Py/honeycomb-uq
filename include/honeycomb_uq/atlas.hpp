@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace sparrow::srom {
+namespace honeycomb::uq {
 
 // A double-precision filter handles well-separated distances cheaply. Ambiguous
 // comparisons (including ties, underflow and overflow) use the original ordered
@@ -569,4 +569,4 @@ public:
         : CellAtlas(d,std::move(anchors),std::vector<int>(n,d),std::vector<int>(n,order),coefficients,{},limit) {}
     int order() const { return max_order(); }
 };
-} // namespace sparrow::srom
+} // namespace honeycomb::uq

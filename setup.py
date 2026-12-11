@@ -23,5 +23,5 @@ class CMakeBuild(build_ext):
         subprocess.run(["cmake", "--build", str(build), "--parallel", "2"], check=True)
 
 
-setup(ext_modules=[Extension("sparrow_srom._core", sources=[])],
+setup(ext_modules=[Extension("honeycomb_uq._core", sources=[])],
       cmdclass={"build_ext": CMakeBuild})

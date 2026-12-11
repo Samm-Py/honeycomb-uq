@@ -1,7 +1,7 @@
 Surrogate construction and prediction
 =========================================
 
-.. autoclass:: sparrow_srom.SROM
+.. autoclass:: honeycomb_uq.SROM
    :members: fit, build, from_jets, refine, release_states, coefficient_rows, coefficients, assign, prepare, to_gpu, predict, predict_truncations, predict_into, make_scratch, moments
 
 Construction paths
@@ -36,7 +36,7 @@ anchor bounds, with no approximation guarantee.
 Cell geometry
 -------------
 
-.. autofunction:: sparrow_srom.surrogate.lookup_weights
+.. autofunction:: honeycomb_uq.surrogate.lookup_weights
 
 ``from_jets``, ``build`` and ``fit`` take ``metric``. It decides which cell a point
 belongs to: cells are Voronoi cells of the weighted distance
@@ -252,7 +252,7 @@ long-double reference; the lowest original anchor index wins ties. Requested
 squared distances are recomputed with long-double accumulation. Builds using
 ``-ffast-math`` are unsupported because they invalidate those error checks.
 
-.. autoclass:: sparrow_srom.PreparedPoints
+.. autoclass:: honeycomb_uq.PreparedPoints
    :members: predict, predict_truncations, moments, output_distribution, cache_info
 
 Optional CUDA evaluation
@@ -300,16 +300,16 @@ desired input law. They accept no importance weights, generate no random points,
 and return ``seed=None``. Use ``SROM.moments(sampler="stratified")`` for weighted
 stratified integration. Streaming sampling itself remains on the CPU.
 
-.. autoclass:: sparrow_srom.cuda.CudaSROM
+.. autoclass:: honeycomb_uq.cuda.CudaSROM
    :members: prepare, predict, predict_truncations, moments
 
-.. autoclass:: sparrow_srom.cuda.CudaPreparedPoints
+.. autoclass:: honeycomb_uq.cuda.CudaPreparedPoints
    :members: points, cell_ids
 
 Output statistics
 ---------------------
 
-.. autoclass:: sparrow_srom.MomentEstimate
+.. autoclass:: honeycomb_uq.MomentEstimate
 
 The result records sample count, requested raw moments, mean, variance,
 mean standard error, cell counts, seed, and batch size, plus ``sampler``,
@@ -375,7 +375,7 @@ metric (see "Cell geometry" above).
 Derivative provider and layout
 ----------------------------------
 
-.. autoclass:: sparrow_srom.SparrowModel
+.. autoclass:: honeycomb_uq.SparrowModel
    :members: preflight, jets, preflight_directional, directional_jets
 
 The bundled models support orders 0–6: ``polynomial`` in dimension 2,
@@ -388,7 +388,7 @@ Unsupported shapes raise before derivative construction. Custom C++ adapters and
 supplied jets can use other ranks/orders subject to resource limits.
 See :doc:`../MODEL_INTEGRATION` for custom C++ models and numeric jet providers.
 
-.. autofunction:: sparrow_srom.multi_indices
+.. autofunction:: honeycomb_uq.multi_indices
 
 The layout is graded total degree, with earlier exponents descending inside a
 degree. Every coefficient is :math:`D^\alpha f/\alpha!`. The generic supplied-jet

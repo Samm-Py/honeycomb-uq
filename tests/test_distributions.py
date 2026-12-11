@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose
 from scipy import stats
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 
 def fin_case_2():

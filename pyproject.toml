@@ -3,7 +3,7 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sparrow-srom"
+name = "honeycomb-uq"
 version = "0.1.0"
 description = "Voronoi Taylor SROM surrogates with external SPARROW derivatives"
 readme = "README.md"
@@ -11,8 +11,8 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.urls]
-Repository = "https://github.com/Samm-Py/sparrow-srom"
-Issues = "https://github.com/Samm-Py/sparrow-srom/issues"
+Repository = "https://github.com/Samm-Py/honeycomb-uq"
+Issues = "https://github.com/Samm-Py/honeycomb-uq/issues"
 
 [tool.setuptools.packages.find]
 where = ["python"]

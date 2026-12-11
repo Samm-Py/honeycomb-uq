@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
-import sparrow_srom as ss
+import honeycomb_uq as hc
 
 
 def model_values(x):
@@ -15,16 +15,16 @@ def run(output_dir, n_samples=100000, validation_samples=20000, make_plot=True):
     # [distribution]
     mean = np.array([0.2, -0.3])
     covariance = np.array([[1.0, 0.4], [0.4, 0.7]])
-    law = ss.MultivariateNormal(mean, covariance)
+    law = hc.MultivariateNormal(mean, covariance)
     # [/distribution]
 
     # [construction]
-    input_srom = ss.optimize_input_srom(
+    input_srom = hc.optimize_input_srom(
         law, size=8, seed=11, max_seconds=None,
         max_iterations=150, max_evaluations=500,
     )
-    surrogate = ss.SROM.build(
-        input_srom, ss.SparrowModel("polynomial"), order=2,
+    surrogate = hc.SROM.build(
+        input_srom, hc.SparrowModel("polynomial"), order=2,
         distribution=law, max_model_evaluations=8,
     )
     # [/construction]

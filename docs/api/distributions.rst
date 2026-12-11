@@ -6,18 +6,18 @@ gamma, exponential, beta, triangular, Gumbel, and Weibull marginals, and nonsing
 multivariate Gaussians. All samples, anchors, and distance calculations use the
 same physical input coordinates.
 
-.. autoclass:: sparrow_srom.Normal
+.. autoclass:: honeycomb_uq.Normal
    :members:
 
 ``mean`` and ``std`` are the normal distribution's arithmetic mean and positive
 standard deviation. Both must be finite.
 
-.. autoclass:: sparrow_srom.Uniform
+.. autoclass:: honeycomb_uq.Uniform
    :members:
 
 ``lower`` and ``upper`` must be finite and strictly increasing.
 
-.. autoclass:: sparrow_srom.Lognormal
+.. autoclass:: honeycomb_uq.Lognormal
    :members: from_mean_std, from_mean_cv
 
 ``Lognormal(log_mean, log_std)`` takes the parameters of ``log X``, the usual
@@ -28,15 +28,15 @@ conductivity ``k`` with mean 7.1 and coefficient of variation 0.2 is
 ``Lognormal.from_mean_cv(7.1, 0.2)``. Mixing the two conventions changes the
 law silently, which is why the field names say ``log``.
 
-.. autoclass:: sparrow_srom.Gamma
+.. autoclass:: honeycomb_uq.Gamma
    :members: from_mean_std
 
-.. autoclass:: sparrow_srom.Exponential
+.. autoclass:: honeycomb_uq.Exponential
 
-.. autoclass:: sparrow_srom.Beta
+.. autoclass:: honeycomb_uq.Beta
    :members: from_mean_std
 
-.. autoclass:: sparrow_srom.Triangular
+.. autoclass:: honeycomb_uq.Triangular
    :members: symmetric
 
 A triangular law has three parameters, so a mean and spread do not determine it.
@@ -46,14 +46,14 @@ its assumption: mode at the mean, ends at :math:`\pm\sqrt 6` standard
 deviations. The thermal fin's Case 2 uses it because its source paper assumes
 symmetry.
 
-.. autoclass:: sparrow_srom.Gumbel
+.. autoclass:: honeycomb_uq.Gumbel
    :members: from_mean_std
 
 The Gumbel law of maxima (right-skewed, unbounded on both sides), the usual model
 of extreme live loads. The steel column's variable loads, mean 600 000 N and
 standard deviation 90 000 N, are ``Gumbel.from_mean_std(6e5, 9e4)``.
 
-.. autoclass:: sparrow_srom.Weibull
+.. autoclass:: honeycomb_uq.Weibull
    :members: from_mean_std
 
 ``Weibull(shape, scale)`` is supported on :math:`[0, \infty)`. ``from_mean_std``
@@ -67,7 +67,7 @@ optimization, surrogate statistics, sensitivity indices (as independent inputs),
 and ``SROM.save``. Correlated non-Gaussian laws are not supported; dependence is
 available for multivariate normals only.
 
-.. autoclass:: sparrow_srom.Independent
+.. autoclass:: honeycomb_uq.Independent
    :members: sample, transform_uniform, cdf, quantiles, raw_moments, absolute_moments, cross_moments, contains, bounds, logpdf
 
 Supply a nonempty sequence of marginals: ``Normal``, ``Uniform``, ``Lognormal``,
@@ -84,7 +84,7 @@ its marginal densities. ``transform_uniform(u)`` maps unit-cube points of shape
 for ``MultivariateNormal``), clipping ``u`` away from 0 and 1; randomized QMC and
 the Sobol IID streams use it.
 
-.. autoclass:: sparrow_srom.MultivariateNormal
+.. autoclass:: honeycomb_uq.MultivariateNormal
    :members: sample, transform_uniform, cross_moments, logpdf
 
 The covariance must be finite, symmetric, and positive definite. Singular input

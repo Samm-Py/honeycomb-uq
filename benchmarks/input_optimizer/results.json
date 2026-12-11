@@ -11,7 +11,7 @@
   "repeats": 9,
   "worker_timeout": 60.0,
   "source_hashes": {
-    "python/sparrow_srom/optimizer.py": "ec3f10b33656496ef034086e9435ea73dafbef7cb75d6eadc2a5b036af49c147",
+    "python/honeycomb_uq/optimizer.py": "ec3f10b33656496ef034086e9435ea73dafbef7cb75d6eadc2a5b036af49c147",
     "benchmarks/input_optimizer/run.py": "ae88a9a340934c42da466b949d9ec876988c766798550d11ae8716df49385950",
     "benchmarks/input_optimizer/reference.py": "f72ae64e9b3a11c6115c6a800a61bfe01d0f74eb30647b97ebe8fc3b53c6973f"
   },

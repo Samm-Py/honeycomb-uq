@@ -7,8 +7,8 @@ from unittest.mock import patch
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
 from scipy.optimize import minimize
-import sparrow_srom as ss
-from sparrow_srom.optimizer import _SmoothObjective, _ProbabilityObjective, _simplex_spg, _project_simplex
+import honeycomb_uq as ss
+from honeycomb_uq.optimizer import _SmoothObjective, _ProbabilityObjective, _simplex_spg, _project_simplex
 
 
 spec = importlib.util.spec_from_file_location(
@@ -83,7 +83,7 @@ class SolverTests(unittest.TestCase):
         self.assertFalse(a.support.flags.writeable)
 
     def test_auto_avoids_large_joint_workspace(self):
-        with patch("sparrow_srom.optimizer.minimize", wraps=minimize) as solver:
+        with patch("honeycomb_uq.optimizer.minimize", wraps=minimize) as solver:
             fit = ss.optimize_input_srom(self.law(120), 16, max_iterations=5)
         diag = fit.diagnostics
         self.assertEqual(diag["method"], "alternating-L-BFGS-B/SLSQP")
@@ -96,7 +96,7 @@ class SolverTests(unittest.TestCase):
     def test_resource_failure_before_sampling_or_solver(self):
         law = self.law(120)
         with patch.object(law, "sample", side_effect=AssertionError("sampled")), \
-                patch("sparrow_srom.optimizer.minimize", side_effect=AssertionError("solved")):
+                patch("honeycomb_uq.optimizer.minimize", side_effect=AssertionError("solved")):
             with self.assertRaisesRegex(ValueError, "workspace"):
                 ss.optimize_input_srom(law, 64, method="slsqp")
             with self.assertRaisesRegex(ValueError, "workspace"):
@@ -134,7 +134,7 @@ class SolverTests(unittest.TestCase):
         fit = ss.optimize_input_srom(self.law(), 8, method="alternating", cancellation=cancel)
         self.assertEqual(fit.diagnostics["status"], "cancelled")
         self.assertFalse(fit.diagnostics["converged"])
-        with patch("sparrow_srom.optimizer.perf_counter", side_effect=np.arange(0., 10., .01)):
+        with patch("honeycomb_uq.optimizer.perf_counter", side_effect=np.arange(0., 10., .01)):
             fit = ss.optimize_input_srom(self.law(), 8, method="alternating", max_seconds=.05)
         self.assertEqual(fit.diagnostics["status"], "time_budget_exhausted")
         self.assertTrue(np.isfinite(fit.support).all())
@@ -237,7 +237,7 @@ class ProbabilitySolverTests(unittest.TestCase):
     def test_large_auto_fits_without_probability_slsqp(self):
         d, k = 120, 1200
         law = ss.MultivariateNormal(np.zeros(d), np.eye(d))
-        with patch("sparrow_srom.optimizer.minimize", wraps=minimize) as solver:
+        with patch("honeycomb_uq.optimizer.minimize", wraps=minimize) as solver:
             fit = ss.optimize_input_srom(law, k, max_iterations=21, max_evaluations=100)
         diag = fit.diagnostics
         self.assertEqual(diag["probability_method"], "spg")
@@ -272,7 +272,7 @@ class ProbabilitySolverTests(unittest.TestCase):
                                      cancellation=cancel)
         self.assertEqual(fit.diagnostics["status"], "cancelled")
         self.assertFalse(fit.diagnostics["converged"])
-        with patch("sparrow_srom.optimizer.perf_counter", side_effect=np.arange(0., 10., .01)):
+        with patch("honeycomb_uq.optimizer.perf_counter", side_effect=np.arange(0., 10., .01)):
             fit = ss.optimize_input_srom(law, 9, probability_method="spg", optimize_locations=False,
                                          max_seconds=.08)
         self.assertEqual(fit.diagnostics["status"], "time_budget_exhausted")

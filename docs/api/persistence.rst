@@ -4,14 +4,14 @@ Saving, loading, and checkpoints
 Saved surrogates
 ----------------
 
-.. automethod:: sparrow_srom.SROM.save
+.. automethod:: honeycomb_uq.SROM.save
 
-.. automethod:: sparrow_srom.SROM.load
+.. automethod:: honeycomb_uq.SROM.load
 
 .. code-block:: python
 
    surrogate.save("bracket.srom")
-   surrogate = ss.SROM.load("bracket.srom")      # no model needed; same predictions, bit for bit
+   surrogate = hc.SROM.load("bracket.srom")      # no model needed; same predictions, bit for bit
 
 **Contents.** A file holds:
 
@@ -59,7 +59,7 @@ and ``StagedOrder`` builds through ``build``):
 
 .. code-block:: python
 
-   surrogate = ss.SROM.build(anchors, model, order=3, checkpoint="run.ckpt")
+   surrogate = hc.SROM.build(anchors, model, order=3, checkpoint="run.ckpt")
    # After a crash, run the same line again: only the missing anchors call the model.
 
 - **Saving:** the model is called in chunks of ``checkpoint_every`` anchors

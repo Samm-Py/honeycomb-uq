@@ -14,7 +14,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"benchmarks"), str(ROOT/"benchmarks"/"vlse")]
 try:
-    import sparrow_srom as ss
+    import honeycomb_uq as ss
     from common import method as M
     from vlse import SECTION4
     SpringMass, spring_mass_law = SECTION4["spring-mass"]

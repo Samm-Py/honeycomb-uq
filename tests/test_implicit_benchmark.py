@@ -1,4 +1,4 @@
-"""SPARROW-SROM driving the implicit benchmark application through the incremental interface.
+"""Honeycomb UQ driving the implicit benchmark application through the incremental interface.
 
 The application (benchmarks/implicit_system) implements the residual method itself
 and keeps states in its own memory; its lifting is tested by its own C++ checks.
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"benchmarks"/"implicit_system"))
 try:

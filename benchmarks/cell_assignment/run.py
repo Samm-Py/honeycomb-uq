@@ -15,7 +15,7 @@ import tempfile
 import time
 import numpy as np
 from numpy.testing import assert_allclose, assert_array_equal
-import sparrow_srom as ss
+import honeycomb_uq as ss
 
 
 def measure(fn, repeats, synchronize=lambda: None):
@@ -40,8 +40,8 @@ def main():
                            'threads_env': {k: os.getenv(k) for k in ['OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS']},
                            'seed': 184, 'source_sha256': {}}, 'cases': []}
     root = here.parent.parent
-    for path in ['include/sparrow_srom/atlas.hpp', 'src/python_module.cpp',
-                 'python/sparrow_srom/prepared.py', 'python/sparrow_srom/cuda.py',
+    for path in ['include/honeycomb_uq/atlas.hpp', 'src/python_module.cpp',
+                 'python/honeycomb_uq/prepared.py', 'python/honeycomb_uq/cuda.py',
                  'benchmarks/cell_assignment/reference.cpp', 'benchmarks/cell_assignment/run.py']:
         result['metadata']['source_sha256'][path] = sha256((root/path).read_bytes()).hexdigest()
     if Path('/proc/cpuinfo').exists():

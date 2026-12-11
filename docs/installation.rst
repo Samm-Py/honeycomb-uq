@@ -32,8 +32,8 @@ Both repositories are public:
 
 .. code-block:: console
 
-   git clone https://github.com/Samm-Py/sparrow-srom
-   cd sparrow-srom
+   git clone https://github.com/Samm-Py/honeycomb-uq
+   cd honeycomb-uq
    git clone https://github.com/ORNL-MDF/Sparrow .deps/sparrow
    git -C .deps/sparrow checkout bc95a4e32804bd3db0d4c2c5c4fdea658456c197
    export SPARROW_ROOT="$PWD/.deps/sparrow"
@@ -46,20 +46,20 @@ installed ``otinum`` CMake package can be found through ``CMAKE_PREFIX_PATH``.
 Create one environment
 ----------------------
 
-From the SPARROW-SROM repository root, choose the profile for your machine.
+From the Honeycomb UQ repository root, choose the profile for your machine.
 For CPU:
 
 .. code-block:: console
 
    conda env create -f environment.yml
-   conda activate sparrow-srom
+   conda activate honeycomb-uq
 
 For NVIDIA GPU (also supports CPU):
 
 .. code-block:: console
 
    conda env create -f environment-gpu.yml
-   conda activate sparrow-srom-gpu
+   conda activate honeycomb-uq-gpu
 
 The GPU profile installs the user-space CUDA libraries. The host NVIDIA driver
 must already work: check ``nvidia-smi``. For this profile use Linux driver
@@ -117,8 +117,8 @@ Normal optimization calls need no backend choice:
 
 .. code-block:: python
 
-   import sparrow_srom as ss
-   fit = ss.optimize_input_srom(law, size=1200)
+   import honeycomb_uq as hc
+   fit = hc.optimize_input_srom(law, size=1200)
 
 Small or short fits use CPU; eligible larger fits try the compiled GPU objective.
 Automatic mode falls back to CPU on GPU failure. Inspect
@@ -154,7 +154,7 @@ For development, native tests, and the optional implicit-model benchmark:
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
      -DSPARROW_ROOT="$SPARROW_ROOT" \
      -DPython3_EXECUTABLE="$(command -v python)" \
-     -DSROM_PYTHON_OUTPUT_DIR="$PWD/python/sparrow_srom"
+     -DSROM_PYTHON_OUTPUT_DIR="$PWD/python/honeycomb_uq"
    cmake --build build --parallel 2
    ctest --test-dir build --output-on-failure
    PYTHONPATH=python python -m unittest discover -s tests -v

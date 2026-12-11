@@ -1141,23 +1141,23 @@ benchmark-6 surrogate saves to 1.1 MB and predicts identically after loading.
 The following illustrates API responsibilities; names are not frozen:
 
 ```python
-import sparrow_srom as ss
+import honeycomb_uq as hc
 from my_problem import model  # Registered SPARROW model provider
 
-inputs = ss.MultivariateNormal(
+inputs = hc.MultivariateNormal(
     mean=[0.0, 0.0],
     covariance=[[1.0, 0.7], [0.7, 2.0]],
 )
 
-surrogate = ss.SROM.fit(
+surrogate = hc.SROM.fit(
     inputs=inputs,
     n_support=32,
-    input_optimizer=ss.InputSROMOptimizer(
+    input_optimizer=hc.InputSROMOptimizer(
         method="joint_smooth", smoothing_widths=[0.1, 0.1],
     ),
     model=model,
-    derivatives=ss.FullDerivatives(),
-    order=ss.StagedOrder(
+    derivatives=hc.FullDerivatives(),
+    order=hc.StagedOrder(
         base_order=2, max_order=6, atol=1e-6, rtol=1e-3,
         bulk_fraction=0.5, guard_bands=2,
         confidence=0.95, multiplicity="bonferroni",
@@ -1182,24 +1182,24 @@ diagnostics = surrogate.diagnostics()
 Moment orders refer to raw moments; variance has its own named method. Numeric
 budgets/tolerances above are illustrative and not universal defaults. Fixed order
 uses `order=3` and explicit orders use a per-anchor sequence `order=[...]`; both
-are implemented. The reference mode uses `ss.LocalMomentOrder(max_order=6,
+are implemented. The reference mode uses `hc.LocalMomentOrder(max_order=6,
 rtol=1e-3, atol=1e-10, lookahead="all_available", fallback_order=1)`. As with
 `LocalPCA`, the policy carries its own pilot settings and seed, and the surrogate
 records a frozen order selection that can be passed back as `order=` to rebuild
 directly at the selected orders. The implemented `moments` currently uses IID
 sampling; existing tutorials and the baseline driver should pin `sampler="iid"`
 to reproduce their recorded results once the default changes.
-DD-SROM uses `ss.DirectionalDerivatives(basis=V)`,
-`ss.DirectionalDerivatives(bases=[V_0, V_1, ...])`, or a per-anchor callback, with
+DD-SROM uses `hc.DirectionalDerivatives(basis=V)`,
+`hc.DirectionalDerivatives(bases=[V_0, V_1, ...])`, or a per-anchor callback, with
 different column counts allowed. Proposed automatic selection uses
-`ss.LocalCovarianceDirections(variance_fraction=0.99, max_directions=4)` for a
+`hc.LocalCovarianceDirections(variance_fraction=0.99, max_directions=4)` for a
 problem with at least four inputs. Direction-count and sampling limits must be
 consistent with the dimension, provider, and construction budget. Specify how
 per-cell configuration maps to the returned
 optimized support ordering; a callback receiving finalized support is useful when
 the support is not known before `fit`.
 
-For independent inputs use `ss.Independent([...])` and call
+For independent inputs use `hc.Independent([...])` and call
 `surrogate.sobol_indices(n_samples=100_000, seed=45)` for first-order and total-effect
 indices. Input SROM fitting, pilot selection, and final statistics use separate
 recorded random streams. Return estimates with sampling diagnostics/uncertainty,
