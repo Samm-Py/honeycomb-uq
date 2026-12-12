@@ -11,11 +11,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class TutorialTests(unittest.TestCase):
-    def run_script(self, name, *args):
+    def run_script(self, name, *args, timeout=60):
         env = dict(os.environ)
         env["PYTHONPATH"] = str(ROOT / "python") + os.pathsep + env.get("PYTHONPATH", "")
         return subprocess.run([sys.executable, str(ROOT / "examples" / name), *args],
-                              env=env, cwd=ROOT, capture_output=True, text=True, check=True, timeout=60)
+                              env=env, cwd=ROOT, capture_output=True, text=True, check=True, timeout=timeout)
+
+    def test_workflow(self):
+        # The workflow itself always averages over 100,000 draws; only the statistics' samples shrink here.
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_script("tutorial_workflow.py", "--output-dir", directory, "--n-samples", "20000",
+                                     "--no-plot", timeout=300)
+            summary = json.loads((Path(directory) / "summary.json").read_text())
+        self.assertEqual(len(result.stdout.splitlines()), 13)          # the page quotes output.txt by line
+        self.assertEqual((summary["outcome"], summary["order"]), ("accepted", 3))
+        self.assertEqual([b["K"] for b in summary["builds"]], [17, 28, 37, 38])
+        self.assertLessEqual(summary["builds"][-1]["estimate"], 1e-2)
+        self.assertEqual(summary["narrow"]["outcome"], "go")
+        self.assertEqual((summary["narrow_P4"]["outcome"], summary["narrow_P4"]["K"]), ("accepted", 16))
+        mean, variance = summary["exact_mean"], summary["exact_variance"]
+        self.assertAlmostEqual(mean, 0.454041, places=5)                  # exp(-2 pi^2 0.2^2)
+        self.assertAlmostEqual(summary["mean"], mean, delta=5*summary["mean_standard_error"])
 
     def test_correlated_polynomial(self):
         with tempfile.TemporaryDirectory() as directory:

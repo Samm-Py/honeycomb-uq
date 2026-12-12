@@ -1,0 +1,83 @@
+% The workflow's flowchart for the documentation, box for box the paper's figure, with each box a link into
+% docs/how_it_works.rst. Built by docs/generate_flowchart.py (latex, then dvisvgm) into docs/_static/flowchart/.
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usepackage{amsmath}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc}
+
+% link=<anchor>: the whole box links to how_it_works.html#<anchor>. A rule the size of the box sits between two
+% hypertex specials, from which dvisvgm makes the link's area; generate_flowchart.py then hides the rule.
+{\catcode`\#=12 \gdef\hash{#}}
+\tikzset{link/.style={alias=sourcenode, append after command={
+	let \p1=(sourcenode.north west), \p2=(sourcenode.south east), \n1={\x2-\x1}, \n2={\y1-\y2} in
+	node[inner sep=0pt, outer sep=0pt, anchor=north west, at=(\p1)]
+		{\special{html:<a href="\hash#1">}\rule{\n1}{\n2}\special{html:</a>}}}}}
+
+\begin{document}
+\begin{tikzpicture}[
+	node distance=3mm and 6mm,
+	every node/.style={font=\fontsize{10}{12}\selectfont, align=center,
+		execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+	wfbox/.style={draw, rounded corners=2pt, minimum height=7mm, text width=58mm, inner sep=2.5pt},
+	wfdone/.style={wfbox, text width=27mm, fill=black!6},
+	wfask/.style={draw, diamond, aspect=4, inner xsep=1pt, inner ysep=1.5pt},
+	wfcost/.style={font=\fontsize{9}{11}\selectfont\itshape, text=black!60},
+	wfarrow/.style={-{Stealth[length=1.8mm]}},
+]
+	\node[wfbox, link=hiw-inputs] (law) {Input distribution, target $\varepsilon$, highest order $P$, costs $c(p)$};
+	\node[wfbox, below=of law, link=hiw-rate] (loc) {Locality check: the effective dimension of the input
+		distribution};
+	\node[wfbox, dashed, text width=30mm, anchor=north east, link=hiw-directions] (supply)
+		at ([xshift=-6mm]law.north west) {Too many cells at every order: supply directions from the response and
+		repeat the locality check along them, or stop};
+	\node[wfask, below=of loc, link=hiw-directions] (dir) {Directional TSEs?};
+	\node[wfbox, below=10mm of dir, link=hiw-pilot] (gng) {Pilot: the TSE at the mean, checked by its term sizes
+		and runs at a few anchors};
+	\node[wfbox, dashed, below=of gng, link=hiw-reduction] (red) {With directional TSEs: estimate the floor of the
+		dropped directions};
+	\node[wfdone, right=of red, link=hiw-reduction] (redfloor) {Floor reaches $\varepsilon$: report it before any
+		cells};
+	\node[wfbox, text width=30mm, anchor=west, link=hiw-directions] (rank) at (redfloor.west |- dir) {Largest rank
+		$\bar r$, set by cost; with supplied directions, their number};
+	\node[wfask, below=of red, link=hiw-pilot] (go) {Within $\varepsilon$ at some order?};
+	\node[wfdone, link=hiw-pilot] (mean) at (redfloor |- go) {Early exit: the shifted expansion at the mean};
+	\node[wfbox, below=of go, link=hiw-rule] (rule) {Rule: choose the order and the number of cells};
+	\node[wfbox, below=of rule, link=hiw-build] (build) {Build SROM-TSE, keeping every earlier anchor};
+	\node[wfbox, below=of build, link=hiw-checks] (check) {Estimate its error};
+	\node[wfask, below=of check, link=hiw-checks] (accept) {Error within $\varepsilon$?};
+	\node[wfask, below=of accept, link=hiw-refine] (larger) {Mostly from the cells?};
+	\node[wfdone, link=hiw-refine] (floor) at (redfloor |- larger) {Deliver SROM-TSE and report the floor};
+	\node[wfdone, link=hiw-checks] (srom) at (floor |- accept) {Accept SROM-TSE};
+	\node[wfbox, text width=27mm, left=8mm of larger, link=hiw-refine] (more) {Add cells};
+	\node[wfdone, above=of more, link=hiw-refine] (budget) {Budget full: deliver SROM-TSE with its error estimate};
+
+	\draw[wfarrow] (law) -- (loc);
+	\draw[wfarrow] (loc) -- (dir);
+	\draw[wfarrow, dashed] (loc.west) -- (loc.west -| supply.east);
+	\draw[wfarrow] (dir) -- node[above] {yes} (rank);
+	\draw[wfarrow] (dir) -- node[right] {no} (gng);
+	\draw[wfarrow] (rank.south) -- ++(0,-2mm) -| ([xshift=20mm]gng.north);
+	\draw[wfarrow, dashed] (red) -- (redfloor);
+	\draw[wfarrow] (gng) -- (red);
+	\draw[wfarrow] (red) -- (go);
+	\draw[wfarrow] (go) -- node[above] {yes} (mean);
+	\draw[wfarrow] (go) -- node[right] {no} (rule);
+	\draw[wfarrow] (rule) -- (build);
+	\draw[wfarrow] (build) -- (check);
+	\draw[wfarrow] (check) -- (accept);
+	\draw[wfarrow] (accept) -- node[above] {yes} (srom);
+	\draw[wfarrow] (accept) -- node[right] {no} (larger);
+	\draw[wfarrow] (larger) -- node[above] {no} (floor);
+	\draw[wfarrow] (larger) -- node[above] {yes} (more);
+	\draw[wfarrow] (more.west) -- ++(-3mm,0) |- (build.west);
+	\draw[wfarrow] (more) -- (budget);
+
+	\node[wfcost, right=1mm of loc.east, anchor=west] {no runs};
+	\node[wfcost, left=1mm of gng.west, anchor=east] {$K_0-1$ runs\\ + 1 TSE};
+	\node[wfcost, left=1mm of red.west, anchor=east] {floor TSEs};
+	\node[wfcost, right=1mm of rule.east, anchor=west] {no runs};
+	\node[wfcost, right=1mm of build.east, anchor=west] {TSEs at\\ new anchors};
+	\node[wfcost, right=1mm of check.east, anchor=west] {no runs};
+\end{tikzpicture}
+\end{document}

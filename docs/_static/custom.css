@@ -1,3 +1,10 @@
 .wy-nav-content { max-width: 1080px; }
 .rst-content table.docutils { width: 100%; }
 .rst-content .admonition { border-radius: 3px; }
+
+/* The workflow's clickable flowchart (how_it_works.rst, docs/generate_flowchart.py): each box is a link whose
+   transparent area tints on hover. */
+.hc-flowchart { display: block; width: 100%; max-width: 640px; height: auto; margin: 1em auto; }
+.hc-flowchart a { cursor: pointer; }
+.hc-flowchart a rect { fill: #257de0; fill-opacity: 0; transition: fill-opacity 0.15s; }
+.hc-flowchart a:hover rect, .hc-flowchart a:focus rect { fill-opacity: 0.15; }

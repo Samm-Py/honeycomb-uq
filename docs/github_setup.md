@@ -14,11 +14,12 @@ On pushes, pull requests, and manual dispatch, Ubuntu 22.04/Python 3.11:
 3. Installs the wheel and checks it outside the source tree.
 4. Builds and runs the C++ tests (and the benchmark applications, when `benchmarks/` is present),
    and runs the Python suite.
-5. Builds Sphinx documentation with warnings treated as errors.
+5. Builds Sphinx documentation with warnings treated as errors. On pushes to `main` of the public repository,
+   a second job publishes it to GitHub Pages: <https://samm-py.github.io/honeycomb-uq/>.
 
 GPU execution is checked on a real NVIDIA machine using the installation guide's
 `tools/check_install.py --gpu` command and GPU test suite. A passing CPU workflow
-does not mean CUDA tests ran. No automatic publishing or release workflow is enabled.
+does not mean CUDA tests ran. No package release workflow is enabled.
 
 The initial profiles were validated on 2026-10-01 in fresh Python 3.11 virtual
 environments: CPU 147 tests passed / 13 GPU tests skipped; GPU 159 passed / one

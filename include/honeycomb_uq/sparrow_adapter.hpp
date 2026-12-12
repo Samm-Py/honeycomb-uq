@@ -98,6 +98,15 @@ struct Exponential {
         return exp(x[0]);
     }
 };
+// Three plane waves at 120 degrees, wave number 2 pi: a hexagonal (honeycomb) pattern, used by the workflow tutorial.
+struct Honeycomb {
+    template<class Container> auto operator()(const Container& x) const {
+        using std::cos; using oti::cos;
+        constexpr double k = 6.283185307179586476925;     // 2 pi
+        constexpr double s = 0.8660254037844386467637;    // sqrt(3)/2
+        return (cos(k*x[0]) + cos(k*(-0.5*x[0] + s*x[1])) + cos(k*(-0.5*x[0] - s*x[1])))*(1.0/3.0);
+    }
+};
 // Dense, orthonormal ridge directions, used by the reproducible directional tutorial.
 struct RidgePolynomial {
     template<class Container> auto operator()(const Container& x) const {

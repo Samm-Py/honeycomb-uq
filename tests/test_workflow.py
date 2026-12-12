@@ -169,6 +169,27 @@ class AtlasTests(unittest.TestCase):
                 if j==0: reference[:,col]+=3.5
         assert_allclose(ad,reference,atol=2e-14,rtol=2e-14)
 
+    def test_all_honeycomb_coefficients_against_analytic_formula(self):
+        # f = (1/3) sum_i cos(k u_i.x), k = 2 pi, u_i unit vectors at 120 degrees; D^a cos(k u.x) = k^|a| u^a cos(k u.x + |a| pi/2).
+        k, s = 2*np.pi, np.sqrt(3)/2
+        waves = np.array([[1., 0.], [-.5, s], [-.5, -s]])
+        anchors = np.random.default_rng(23).normal(0., .4, size=(5, 2))
+
+        def reference(order, directions):          # coefficients of t -> f(anchor + directions t)
+            out = np.zeros((len(anchors), len(ss.multi_indices(2, order))))
+            for col, (a, b) in enumerate(ss.multi_indices(2, order)):
+                a, b = int(a), int(b)
+                for u in waves:
+                    v = directions.T @ u
+                    out[:, col] += k**(a+b)*v[0]**a*v[1]**b*np.cos(k*anchors @ u+(a+b)*np.pi/2)/(3*math.factorial(a)*math.factorial(b))
+            return out
+
+        model = ss.SparrowModel('honeycomb')
+        assert_allclose(model.jets(anchors, 6), reference(6, np.eye(2)), atol=1e-12, rtol=1e-12)
+        rotation = np.array([[np.cos(.7), -np.sin(.7)], [np.sin(.7), np.cos(.7)]])
+        directional = model.directional_jets(anchors, np.repeat(rotation[None], len(anchors), axis=0), 6)
+        assert_allclose(directional, reference(6, rotation), atol=1e-12, rtol=1e-12)
+
     def test_invalid_atlases(self):
         with self.assertRaises(ValueError): ss.InputSROM([[0],[1]],[.2,.2])
         for support,coefficients,order in (([[0],[0]],[[1],[2]],0),

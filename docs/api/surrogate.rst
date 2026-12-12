@@ -379,8 +379,9 @@ Derivative provider and layout
    :members: preflight, jets, preflight_directional, directional_jets
 
 The bundled models support orders 0–6: ``polynomial`` in dimension 2,
-``ishigami`` in dimension 3, ``exp`` in dimension 1, and ``quadratic`` in
-dimensions 1–3. The ``ridge_polynomial`` tutorial model supports full jets in
+``ishigami`` in dimension 3, ``exp`` in dimension 1, ``honeycomb`` (three
+cosine waves at 120 degrees, a hexagonal pattern) in dimension 2, and
+``quadratic`` in dimensions 1–3. The ``ridge_polynomial`` tutorial model supports full jets in
 dimension 20 at orders 0–2. Directional jets support ranks 1–3 and orders 0–6
 for these models; ``quadratic`` also accepts any positive physical dimension
 in directional mode. The other models retain their specified physical dimensions.

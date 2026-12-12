@@ -3,7 +3,7 @@
   "dimension": 20,
   "anchor_count": 12,
   "input_fit_status": "iteration_budget_exhausted",
-  "input_fit_seconds": 0.1657406789890956,
+  "input_fit_seconds": 0.3977132569998503,
   "seeds": {
     "input_fit": 11,
     "validation": 102,
@@ -14,7 +14,7 @@
   "prediction_timing_repeats": 3,
   "models": {
     "full": {
-      "construction_id": "6041da7d75224fca95be4d76984a8973",
+      "construction_id": "9179cbefa0f1455c9a108f2c069e8b86",
       "provider": "SPARROW:ridge_polynomial",
       "model_evaluations": 12,
       "generated_coefficients": 2772,
@@ -91,12 +91,12 @@
       },
       "provider_states": false,
       "state_bytes_estimate": null,
-      "elapsed_seconds": 0.011451744008809328,
+      "elapsed_seconds": 0.002888030000121944,
       "rmse": 3.276329374780615e-15,
-      "prediction_seconds_median": 0.011697815993102267
+      "prediction_seconds_median": 0.01173743099980129
     },
     "rank_two": {
-      "construction_id": "0f3daabf02014c24af86cd41007b911b",
+      "construction_id": "48fb4fceacca4a35b442aff0fcb4069a",
       "provider": "SPARROW:ridge_polynomial",
       "model_evaluations": 12,
       "generated_coefficients": 72,
@@ -186,12 +186,12 @@
       },
       "provider_states": false,
       "state_bytes_estimate": null,
-      "elapsed_seconds": 0.011303314997348934,
+      "elapsed_seconds": 0.0029505319998861523,
       "rmse": 2.8098937899926124e-15,
-      "prediction_seconds_median": 0.004269828001270071
+      "prediction_seconds_median": 0.008528497999577667
     },
     "rank_one": {
-      "construction_id": "ed882efbbe8f4c7eab8330bc23e61094",
+      "construction_id": "36caa74c16514379868efc0a84543343",
       "provider": "SPARROW:ridge_polynomial",
       "model_evaluations": 12,
       "generated_coefficients": 36,
@@ -281,12 +281,12 @@
       },
       "provider_states": false,
       "state_bytes_estimate": null,
-      "elapsed_seconds": 0.010546205012360588,
+      "elapsed_seconds": 0.003294831999937742,
       "rmse": 3.898035631313387,
-      "prediction_seconds_median": 0.004205447010463104
+      "prediction_seconds_median": 0.007757373000004009
     },
     "variable": {
-      "construction_id": "c108761167304336b22af77cccaebac6",
+      "construction_id": "9e8c3e252a7f485ea751527a35ec2614",
       "provider": "SPARROW:ridge_polynomial",
       "model_evaluations": 12,
       "generated_coefficients": 32,
@@ -376,9 +376,9 @@
       },
       "provider_states": false,
       "state_bytes_estimate": null,
-      "elapsed_seconds": 0.011005066015059128,
+      "elapsed_seconds": 0.002983772999868961,
       "rmse": 3.9604192365905364,
-      "prediction_seconds_median": 0.004021542001282796
+      "prediction_seconds_median": 0.00759743599974172
     }
   },
   "exact_mean": 4.0,

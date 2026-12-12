@@ -644,6 +644,8 @@ PyObject* generate_jets(PyObject*, PyObject* args) {
                 coefficients = dispatch_order<3>(order,a.data(),n,Ishigami{});
             else if (std::strcmp(name,"exp") == 0 && d == 1)
                 coefficients = dispatch_order<1>(order,a.data(),n,Exponential{});
+            else if (std::strcmp(name,"honeycomb") == 0 && d == 2)
+                coefficients = dispatch_order<2>(order,a.data(),n,Honeycomb{});
             else if (std::strcmp(name,"quadratic") == 0) {
                 if (d == 1) coefficients = dispatch_order<1>(order,a.data(),n,Quadratic{});
                 if (d == 2) coefficients = dispatch_order<2>(order,a.data(),n,Quadratic{});
@@ -709,6 +711,8 @@ PyObject* generate_directional_jets(PyObject*, PyObject* args) {
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Ishigami{});
             else if (std::strcmp(name,"exp") == 0 && d == 1)
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Exponential{});
+            else if (std::strcmp(name,"honeycomb") == 0 && d == 2)
+                coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Honeycomb{});
             else if (std::strcmp(name,"quadratic") == 0)
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Quadratic{});
             else if (std::strcmp(name,"ridge_polynomial") == 0 && d == 20)

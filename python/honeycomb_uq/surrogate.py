@@ -39,7 +39,8 @@ class SparrowModel:
     Custom scalar-templated C++ models use full_jets<D,P> in sparrow_adapter.hpp;
     Python integrations may alternatively supply already-normalized coefficients.
     """
-    _dimensions = {"quadratic": (1, 2, 3), "polynomial": (2,), "ishigami": (3,), "exp": (1,), "ridge_polynomial": (20,)}
+    _dimensions = {"quadratic": (1, 2, 3), "polynomial": (2,), "ishigami": (3,), "exp": (1,), "honeycomb": (2,),
+                   "ridge_polynomial": (20,)}
 
     def __init__(self, name):
         if name not in self._dimensions:

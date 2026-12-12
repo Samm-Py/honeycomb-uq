@@ -24,6 +24,7 @@ import honeycomb_uq as hc
 def main():
     output = ROOT / "docs" / "_static" / "tutorials"
     tutorials = [
+        ("workflow", "tutorial_workflow.py"),
         ("polynomial", "tutorial_polynomial.py"),
         ("ishigami", "tutorial_ishigami.py"),
         ("supplied_jets", "tutorial_supplied_jets.py"),
@@ -52,6 +53,8 @@ def main():
         with redirect_stdout(captured):
             if name == "supplied_jets":
                 namespace["main"]()
+            elif name == "workflow":
+                namespace["run"](destination)
             else:
                 namespace["run"](destination, n_samples=100000, validation_samples=20000)
         (destination / "output.txt").write_text(captured.getvalue())

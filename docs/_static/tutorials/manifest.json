@@ -7,29 +7,46 @@
     "matplotlib": "3.10.0"
   },
   "honeycomb_uq": "0.1.0",
-  "module_sha256": "b1a0505fd36708aa7092d3236722c1145db8bb22575bea68026bc910ddd8a923",
+  "module_sha256": "fe849c86e4c8d9f648487cf44eee1159f2c189fbdb9cc961a68bfd1e3862c87c",
   "python_sources_sha256": {
-    "python/honeycomb_uq/__init__.py": "90c38efd2669845af96258a9bb005195b5d8766be45ce5c855aa46282982d1c2",
+    "python/honeycomb_uq/__init__.py": "f41683ace222b5dde3f551cf144a6f2e4611db72183bc6b740f2fae19b7ad950",
     "python/honeycomb_uq/_torch_objective.py": "7b1b62ca42326301a39e284602a2bd311affddf8a0a0dcd4c8c4eb45d02ba8d1",
-    "python/honeycomb_uq/anchors.py": "4000a8702dbf12d470bffdfaf7650d6d732def1b6cbcdf73d1ca6f02da0d724e",
-    "python/honeycomb_uq/cuda.py": "d2853ad15580a21e1bad7deb515f9c0bf6a94bb28c74e319b73249150f89049a",
-    "python/honeycomb_uq/directions.py": "367fba4e36bc4590953a6d06643e0cd30f3c2d804cda3ab413e628744efcacde",
-    "python/honeycomb_uq/distributions.py": "b804658c2a6425cfd424f205895d4cd0272e5a23c063b930e71ad7ab1774d79c",
+    "python/honeycomb_uq/anchors.py": "45b4b86f7901fca5b4c5a166dcd9b9850732b13f73a3e5887711e22f04406200",
+    "python/honeycomb_uq/cuda.py": "c3c78382b26f48de0236e36643616b6b69482bd78117f86b8491221d2b418892",
+    "python/honeycomb_uq/directions.py": "9d08009fb1671796385f5cd31e69a65d950a9c696b228ecae5211829e2aaf051",
+    "python/honeycomb_uq/distributions.py": "a5808178b2eb7051aafcb2084a5c3ec918eff0803e95657d329b1cd9cfcb9ee1",
     "python/honeycomb_uq/optimizer.py": "2c367adb71e131132945f14ae5d3cb8296188657ce4a648e09cd865d71192d87",
     "python/honeycomb_uq/orders.py": "90e0770cbac1b9ed2f80a901e869187bdc87c060f84804c2bb3c5a09c18f8e5f",
-    "python/honeycomb_uq/output.py": "ea70939e169c982a0dfc9879e7550ea75a8deba81c574c95541d914822576a6e",
-    "python/honeycomb_uq/persistence.py": "ef7a50122426d668359e9cd1b332e9e9cfa5724e1d9932e96d3020cf0a83d87f",
-    "python/honeycomb_uq/prepared.py": "0b9de99d4df9749d30a20c3723ef642a6a967ff6f8a7347db231fe15b8a4d320",
-    "python/honeycomb_uq/sampling.py": "004c6a83a6abb203fb711b79fc0d8b691ebcb6d77f2c175dca710ca2ee4a0f68",
-    "python/honeycomb_uq/sensitivity.py": "4437a9c867c99bd996c9feb43d3fb050b2bd2e96916ba5ac7f97c9284cafd840",
-    "python/honeycomb_uq/surrogate.py": "8c8c80a5ecd88fb978a1ce2d7bf0e8dfe4f807b0a622765975f019067a2158bc",
-    "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13"
+    "python/honeycomb_uq/output.py": "93aa8816306572b41ea71e39fe2a6f540a3135941dfc61d73f8e60c84b1907ad",
+    "python/honeycomb_uq/persistence.py": "03594c665ffe984c293c827336fd668d4b4a9de515c73ef9e8814d004c98e097",
+    "python/honeycomb_uq/prepared.py": "95a34e964f528d8524ad4c66592dd2d5965c3d1c5e1e9bdcc0a922cdaa3a6f0d",
+    "python/honeycomb_uq/sampling.py": "2d67630464d7e7ceb1e5b611acca2722653d15828b05d24f397ad86fadf16fb4",
+    "python/honeycomb_uq/sensitivity.py": "37c552c013d253f7789d264116d09cb45759136ede28b42642a068ccd33ca0b3",
+    "python/honeycomb_uq/study.py": "41998059d34187dffb78a3ffc61a81322c433f4529e64e9947853bfd5dee2717",
+    "python/honeycomb_uq/surrogate.py": "a65b3b549ddf1afe7f87585fe2daddc677b62e0db77c900f4d876a7ec323d843",
+    "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
+    "python/honeycomb_uq/workflow.py": "758ca7a4af3622dd71fd29d56e4f94e38fb33a4b08bfce5b636b5cee90e26c97"
   },
-  "generator_sha256": "e26e88016837042b1da56d96d0dbcecc6ee09049020a98189717ddfb5891af40",
+  "generator_sha256": "134d42dc1c9ad58ecdf96da582b5c250507847e3bafb84776d053caccaa3eee7",
   "tutorials": {
+    "workflow": {
+      "source": "examples/tutorial_workflow.py",
+      "sha256": "84f1e2d46ba3b73debaf7ad72a8458625fd14a8e48b96c2441b94ebf72c09659",
+      "assets": [
+        "builds.png",
+        "cdf.png",
+        "early_exit.png",
+        "output.txt",
+        "pilot.png",
+        "problem.png",
+        "result.png",
+        "rule.png",
+        "summary.json"
+      ]
+    },
     "polynomial": {
       "source": "examples/tutorial_polynomial.py",
-      "sha256": "6fa267d2ff595b801b2f9a2a1a4aaeb032f80763fa2953e8355c3d9f08d2fb77",
+      "sha256": "814b0dbc11905147ce550a1ed5967e1b2f99b05d073dbe41fa85ba90fa1fdd24",
       "assets": [
         "output.txt",
         "polynomial.svg",
@@ -38,7 +55,7 @@
     },
     "ishigami": {
       "source": "examples/tutorial_ishigami.py",
-      "sha256": "cfc04a03c87f8a7a4e77235ace803b87f257677e9729c93434b94282844317e1",
+      "sha256": "8d08d8655bac6b108957c10c47c936afeb2b080821bc0343edf1b6cb2ccdc0db",
       "assets": [
         "ishigami.png",
         "output.txt",
@@ -47,14 +64,14 @@
     },
     "supplied_jets": {
       "source": "examples/tutorial_supplied_jets.py",
-      "sha256": "0ae2d5bbd6d140556cdcba84ff717e2193ab0664e481baf65886525e8d5347ca",
+      "sha256": "d325a432a6a095336fd14a00f4ebda7b6e0500e5437f2d5b309008f3f597fc0e",
       "assets": [
         "output.txt"
       ]
     },
     "directional": {
       "source": "examples/tutorial_directional.py",
-      "sha256": "0e52efa2755538597bc721051f7c36e624b2fb864f79bced2ffcb7e7700814a2",
+      "sha256": "21352ae12183c7f49640d81edaaca26f3eee88929d40e76ab63cc4f7f2cd4535",
       "assets": [
         "directional.png",
         "directional.svg",
@@ -64,7 +81,7 @@
     },
     "local_pca": {
       "source": "examples/tutorial_local_pca.py",
-      "sha256": "ad58adc3579db60b4467974735555f234fd8772c86ccd5f600b114a82c1ddd5c",
+      "sha256": "ef5f99a3a94a87c841587dcec1a3ef36d54afd65d5ef68eabad3ac0218606bfc",
       "assets": [
         "local_pca.png",
         "local_pca.svg",

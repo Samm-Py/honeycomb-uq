@@ -1,0 +1,13 @@
+outcome: accepted, at order 3
+pilot's estimates e_p, p = 0..6: [1.687 1.823 1.204 1.521 0.521 0.777 0.166]
+build:  17 cells, estimate 0.02203
+build:  28 cells, estimate 0.01589
+build:  37 cells, estimate 0.01003
+build:  38 cells, estimate 0.008289
+cells K(p): 84292.0, 316.3, 34.2, 16.1, 5.7, 5.0, 2.4
+runs N(p):  84276.0, 307.7, 20.1, 1.7, 2.5, 3.5, 4.8 -> order 3
+mean     0.45417 +- 0.00027 (exact 0.45404)
+variance 0.14990 (exact 0.15014)
+true relative RMS error 0.0083, estimate 0.0083
+narrow law, P = 6: go at order 6
+narrow law, P = 4: accepted at order 2, 16 cells

@@ -108,8 +108,8 @@ print(moments.mean, moments.variance, moments.mean_standard_error)
 
 Here `polynomial` is the compiled test response
 `1 + x0 + 2*x1 + x0^2 + x0*x1 + 2*x1^2`. The other compiled models are
-`quadratic` (sum of squares, dimensions 1–3), `ishigami` (dimension 3), and
-`exp` (dimension 1). These providers support orders **0–6** and reject unsupported
+`quadratic` (sum of squares, dimensions 1–3), `ishigami` (dimension 3),
+`honeycomb` (three cosine waves at 120 degrees, dimension 2), and `exp` (dimension 1). These providers support orders **0–6** and reject unsupported
 shapes before construction. The `ridge_polynomial` model supports full dimension
 20 at orders 0–2. Directional jets support ranks 1–3 at orders 0–6; see the API
 reference for physical dimensions. A C++ model can use the generic
