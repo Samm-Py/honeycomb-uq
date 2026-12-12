@@ -125,7 +125,7 @@ Automatic mode falls back to CPU on GPU failure. Inspect
 ``fit.diagnostics["objective_backend"]`` and
 ``fit.diagnostics["objective_backend_fallback"]`` to see what actually ran.
 GPU surrogate evaluation is a separate, explicit ``surrogate.to_gpu()`` API;
-see :doc:`api/optimization` and the README for the selection policy and overrides.
+see :doc:`api/optimization` for the selection policy and overrides.
 
 Troubleshooting
 ---------------
