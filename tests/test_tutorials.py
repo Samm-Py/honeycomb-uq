@@ -58,6 +58,25 @@ class TutorialTests(unittest.TestCase):
         self.assertGreater(summary["classical_cdf_gap"], 0.15)
         self.assertLess(summary["tse_cdf_gap"], 0.006)
 
+    def test_files(self):
+        # Pins the claims of docs/tutorials/files.rst.
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_script("tutorial_files.py", "--output-dir", directory, "--no-plot", timeout=400)
+            summary = json.loads((Path(directory) / "summary.json").read_text())
+        self.assertEqual(len(result.stdout.splitlines()), 19)          # the page quotes output.txt by line
+        self.assertEqual([r["runs"] for r in summary["requests"]], [16, 16, 11, 9, 1])
+        self.assertEqual(summary["requests"][1]["ids"], [f"s1-{k:03d}" for k in range(2, 17)] + ["s2-001"])
+        self.assertEqual(summary["requests"][1]["orders"], [3])
+        self.assertEqual((summary["outcome"], summary["order"], summary["builds"]), ("accepted", 3, [17, 28, 37, 38]))
+        self.assertEqual(summary["builds"], summary["drive_builds"])
+        self.assertAlmostEqual(summary["runs"], 42.2, delta=0.05)
+        self.assertTrue(summary["equals_drive"] and summary["saved_equals_study"])
+        self.assertEqual((summary["rough_outcome"], summary["rough_order"]), ("accepted", 3))
+        self.assertEqual(summary["rough_builds"], [17, 27, 37, 39])
+        self.assertAlmostEqual(summary["rough_runs"], 44.4, delta=0.05)
+        self.assertEqual(len(summary["rough_failed"]), 1)
+        self.assertIn("did not converge", summary["rough_failed"][0])
+
     def test_supplied_jets(self):
         result = self.run_script("tutorial_supplied_jets.py")
         self.assertIn("Predictions: [1.0, 8.0, 11.0]", result.stdout)

@@ -1,0 +1,19 @@
+the study's folder: answers, environment.json, law.npz, requests, study.json
+request 1: 16 runs, written to request-01.csv
+  s1-001: order 6 at x = [0. 0.]
+  s1-002: order 0 at x = [ 0.40849011 -0.17398064]
+  s1-003: order 0 at x = [-0.07014401  0.44105947]
+request 1: 1 at order 6, 15 at order 0
+request 2: 16 at order 3
+request 3: 11 at order 3
+request 4: 9 at order 3
+request 5: 1 at order 3
+accepted at order 3: 38 cells, 42.2 runs
+request 1: 16 run(s) asked for
+request 2: 16 run(s) asked for
+request 2: 6 run(s) asked for
+request 3: 11 run(s) asked for
+request 4: 10 run(s) asked for
+request 5: 2 run(s) asked for
+the build of 27 cells dropped the run at [0.1553 0.5853]: FailedRun: the solver did not converge
+accepted at order 3: 39 cells, 44.4 runs

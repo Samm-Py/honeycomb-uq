@@ -55,7 +55,7 @@ in two inputs costs about 1.3 runs.
 
 ``drive`` asks for the runs each step needs, makes them with the model, and tells the results back until the
 workflow finishes. For a model that runs outside Python, a study kept in a folder does the same with files (see
-:doc:`../api/study`). The report records each step:
+:doc:`files`). The report records each step:
 
 .. literalinclude:: ../../examples/tutorial_workflow.py
    :language: python

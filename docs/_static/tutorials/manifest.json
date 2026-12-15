@@ -27,7 +27,7 @@
     "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
     "python/honeycomb_uq/workflow.py": "758ca7a4af3622dd71fd29d56e4f94e38fb33a4b08bfce5b636b5cee90e26c97"
   },
-  "generator_sha256": "3ff4a2d6b43f9f1b9d46956e2e384af5c0f98adb9258fd49d8b0dae73732ec73",
+  "generator_sha256": "33a7d559a4d181c46cfb12acb07aeef78513a8b75d01f4728d286d3200438a28",
   "tutorials": {
     "workflow": {
       "source": "examples/tutorial_workflow.py",
@@ -54,6 +54,17 @@
         "output.txt",
         "summary.json",
         "trade.png"
+      ]
+    },
+    "files": {
+      "source": "examples/tutorial_files.py",
+      "sha256": "8be6dcef418e836fa0da89e83b66cd6167da4138427cd6f30bf96744022ed26a",
+      "assets": [
+        "output.txt",
+        "request-01-head.txt",
+        "requests.png",
+        "returned-01-head.txt",
+        "summary.json"
       ]
     },
     "supplied_jets": {

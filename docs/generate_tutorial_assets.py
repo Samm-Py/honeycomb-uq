@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import platform
 import runpy
+import shutil
 import sys
 import tempfile
 
@@ -26,6 +27,7 @@ def main():
     tutorials = [
         ("workflow", "tutorial_workflow.py"),
         ("surrogate", "tutorial_surrogate.py"),
+        ("files", "tutorial_files.py"),
         ("supplied_jets", "tutorial_supplied_jets.py"),
         ("directional", "tutorial_directional.py"),
         ("local_pca", "tutorial_local_pca.py"),
@@ -52,11 +54,13 @@ def main():
         with redirect_stdout(captured):
             if name == "supplied_jets":
                 namespace["main"]()
-            elif name in ("workflow", "surrogate"):
+            elif name in ("workflow", "surrogate", "files"):
                 namespace["run"](destination)
             else:
                 namespace["run"](destination, n_samples=100000, validation_samples=20000)
         (destination / "output.txt").write_text(captured.getvalue())
+        for folder in [p for p in destination.iterdir() if p.is_dir()]:
+            shutil.rmtree(folder)              # working folders (a study and its returned files), not exhibits
         manifest["tutorials"][name] = {
             "source": str(source.relative_to(ROOT)),
             "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
