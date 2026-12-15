@@ -87,6 +87,8 @@ def run(output_dir, n_samples=2_000_000, make_plot=True):
 
     summary = {
         "outcome": report["outcome"], "order": report["final_order"], "e": list(map(float, e)),
+        "runs": float(report["first_runs"]+sum(b["new_runs"] for b in report["builds"])),
+        "first_runs": float(report["first_runs"]),
         "sizes": list(map(float, report["sizes"])), "term": float(report["term"]),
         "builds": [{"K": b["K"], "estimate": float(b["combined"])} for b in report["builds"]],
         "predicted_runs": list(map(float, predicted)), "K0": int(K0), "d_eff": float(problem.d_eff),

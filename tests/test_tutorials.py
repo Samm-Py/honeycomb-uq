@@ -26,6 +26,7 @@ class TutorialTests(unittest.TestCase):
         self.assertEqual(len(result.stdout.splitlines()), 13)          # the page quotes output.txt by line
         self.assertEqual((summary["outcome"], summary["order"]), ("accepted", 3))
         self.assertEqual([b["K"] for b in summary["builds"]], [17, 28, 37, 38])
+        self.assertAlmostEqual(summary["runs"], 42.2, delta=0.05)        # Tutorial 2 quotes it
         self.assertLessEqual(summary["builds"][-1]["estimate"], 1e-2)
         self.assertEqual(summary["narrow"]["outcome"], "go")
         self.assertEqual((summary["narrow_P4"]["outcome"], summary["narrow_P4"]["K"]), ("accepted", 16))
@@ -33,32 +34,29 @@ class TutorialTests(unittest.TestCase):
         self.assertAlmostEqual(mean, 0.454041, places=5)                  # exp(-2 pi^2 0.2^2)
         self.assertAlmostEqual(summary["mean"], mean, delta=5*summary["mean_standard_error"])
 
-    def test_correlated_polynomial(self):
+    def test_surrogate(self):
+        # Pins the claims of docs/tutorials/surrogate.rst at the page's own draws: order 2 on 64 cells sits at the
+        # target (1.01% here, without the cap), so fewer draws can move it across.
         with tempfile.TemporaryDirectory() as directory:
-            result = self.run_script("tutorial_polynomial.py", "--output-dir", directory,
-                                     "--n-samples", "2048", "--validation-samples", "512", "--no-plot")
+            result = self.run_script("tutorial_surrogate.py", "--output-dir", directory, "--no-plot", timeout=300)
             summary = json.loads((Path(directory) / "summary.json").read_text())
-        self.assertIn("integration uncertainty only", result.stdout)
-        self.assertLess(summary["prediction_rmse"], 1e-12)
-        self.assertAlmostEqual(summary["exact_mean"], 3.56)
-        self.assertAlmostEqual(summary["exact_variance"], 14.69)
-        self.assertEqual(sum(summary["cell_counts"]), 2048)
-        self.assertEqual(summary["model_evaluations_for_jets"], 8)
-
-    def test_ishigami_comparison(self):
-        with tempfile.TemporaryDirectory() as directory:
-            self.run_script("tutorial_ishigami.py", "--output-dir", directory,
-                            "--n-samples", "2048", "--validation-samples", "512", "--no-plot")
-            summary = json.loads((Path(directory) / "summary.json").read_text())
-        self.assertEqual([row["order"] for row in summary["orders"]], [2, 4, 6])
-        self.assertEqual([row["coefficients_per_anchor"] for row in summary["orders"]], [10, 35, 84])
-        self.assertEqual(summary["validation_samples"], 512)
-        self.assertAlmostEqual(summary["exact_variance"], 13.844587940719254)
-        # No assertion of monotone accuracy or successful convergence: those
-        # would turn example observations into unjustified method guarantees.
-        for row in summary["orders"]:
-            self.assertGreaterEqual(row["rmse"], 0)
-            self.assertEqual(row["model_evaluations_for_jets"], 32)
+        self.assertEqual(len(result.stdout.splitlines()), 18)          # the page quotes output.txt by line
+        self.assertEqual(summary["anchor_mean"], [0.0, 0.0])
+        self.assertEqual(max(summary["probabilities"]), summary["probabilities"][0])
+        self.assertAlmostEqual(summary["error_order0"], 0.50, delta=0.03)
+        self.assertAlmostEqual(summary["error_order3"], 0.03, delta=0.005)
+        first_met = {}
+        for row in summary["trade"]:
+            if row["error"] <= 1e-2:
+                first_met.setdefault(row["order"], (row["K"], round(row["runs"], 1)))
+        self.assertEqual(first_met, {2: (128, 135.5), 3: (64, 70.8), 4: (16, 18.6), 5: (16, 19.8), 6: (8, 10.5)})
+        mean, variance = summary["exact_mean"], summary["exact_variance"]
+        self.assertAlmostEqual(summary["mean"], mean, delta=5*summary["mean_standard_error"])
+        self.assertAlmostEqual(summary["variance"]/variance, 1, delta=0.01)
+        self.assertAlmostEqual(sum(summary["sobol_first"]), 0.96, delta=0.02)
+        self.assertAlmostEqual(summary["classical_variance"]/variance, 1.07, delta=0.005)
+        self.assertGreater(summary["classical_cdf_gap"], 0.15)
+        self.assertLess(summary["tse_cdf_gap"], 0.006)
 
     def test_supplied_jets(self):
         result = self.run_script("tutorial_supplied_jets.py")

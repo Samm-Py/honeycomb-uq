@@ -3,8 +3,8 @@ Honeycomb UQ
 
 .. note::
 
-   This documentation is a work in progress. The quick start, :doc:`tutorials/workflow` and :doc:`how_it_works`
-   follow the workflow as it stands; the other tutorials are being rewritten around it.
+   This documentation is a work in progress. The quick start, :doc:`tutorials/workflow`, :doc:`tutorials/surrogate`
+   and :doc:`how_it_works` follow the workflow as it stands; the other tutorials are being rewritten around it.
 
 Honeycomb UQ propagates uncertainty through a model with SROM-TSE, a surrogate built from derivatives of any
 order. The inputs are split into Voronoi cells, as in a stochastic reduced order model (SROM), around anchors:
@@ -64,9 +64,10 @@ Where next
 
 - :doc:`installation`: install the library and check the install, on CPU or GPU.
 - :doc:`tutorials/workflow`: the workflow step by step, with a figure for each step.
+- :doc:`tutorials/surrogate`: inside the surrogate, with anchors, cells and order chosen by hand.
 - :doc:`api/study`: the ask-tell interface, for models run outside Python.
 - :doc:`how_it_works`: each step of the workflow explained, with a clickable flowchart.
-- :doc:`tutorials/index`: the other tutorials, which build surrogates by hand: orders, supplied TSEs and directions.
+- :doc:`tutorials/index`: the other tutorials, on supplied TSEs and directions.
 - :doc:`api/index`: the reference for every class and function.
 
 :doc:`IMPLEMENTATION_STATUS` lists what is implemented and its known limits.

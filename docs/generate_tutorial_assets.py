@@ -25,8 +25,7 @@ def main():
     output = ROOT / "docs" / "_static" / "tutorials"
     tutorials = [
         ("workflow", "tutorial_workflow.py"),
-        ("polynomial", "tutorial_polynomial.py"),
-        ("ishigami", "tutorial_ishigami.py"),
+        ("surrogate", "tutorial_surrogate.py"),
         ("supplied_jets", "tutorial_supplied_jets.py"),
         ("directional", "tutorial_directional.py"),
         ("local_pca", "tutorial_local_pca.py"),
@@ -53,7 +52,7 @@ def main():
         with redirect_stdout(captured):
             if name == "supplied_jets":
                 namespace["main"]()
-            elif name == "workflow":
+            elif name in ("workflow", "surrogate"):
                 namespace["run"](destination)
             else:
                 namespace["run"](destination, n_samples=100000, validation_samples=20000)

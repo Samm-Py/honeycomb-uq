@@ -177,7 +177,7 @@ Run a tutorial and build the documentation
 
 .. code-block:: console
 
-   python examples/tutorial_polynomial.py --no-plot
+   python examples/tutorial_workflow.py --no-plot
    python -m pip install -c requirements/cpu.txt -r docs/requirements.txt
    python -m sphinx -b html -W --keep-going docs docs/_build/html
 

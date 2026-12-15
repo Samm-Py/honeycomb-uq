@@ -27,11 +27,11 @@
     "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
     "python/honeycomb_uq/workflow.py": "758ca7a4af3622dd71fd29d56e4f94e38fb33a4b08bfce5b636b5cee90e26c97"
   },
-  "generator_sha256": "134d42dc1c9ad58ecdf96da582b5c250507847e3bafb84776d053caccaa3eee7",
+  "generator_sha256": "3ff4a2d6b43f9f1b9d46956e2e384af5c0f98adb9258fd49d8b0dae73732ec73",
   "tutorials": {
     "workflow": {
       "source": "examples/tutorial_workflow.py",
-      "sha256": "84f1e2d46ba3b73debaf7ad72a8458625fd14a8e48b96c2441b94ebf72c09659",
+      "sha256": "7ee68048d7fb2a3bba14ce32fb0d8ba506571eaad94111a49771c4dfc18a47e5",
       "assets": [
         "builds.png",
         "cdf.png",
@@ -44,22 +44,16 @@
         "summary.json"
       ]
     },
-    "polynomial": {
-      "source": "examples/tutorial_polynomial.py",
-      "sha256": "814b0dbc11905147ce550a1ed5967e1b2f99b05d073dbe41fa85ba90fa1fdd24",
+    "surrogate": {
+      "source": "examples/tutorial_surrogate.py",
+      "sha256": "168cf99f570dce430a45cb54539e4d6e1d76358ad4c3120178549f2564cdb2cc",
       "assets": [
+        "anchors.png",
+        "classical.png",
+        "orders.png",
         "output.txt",
-        "polynomial.svg",
-        "summary.json"
-      ]
-    },
-    "ishigami": {
-      "source": "examples/tutorial_ishigami.py",
-      "sha256": "8d08d8655bac6b108957c10c47c936afeb2b080821bc0343edf1b6cb2ccdc0db",
-      "assets": [
-        "ishigami.png",
-        "output.txt",
-        "summary.json"
+        "summary.json",
+        "trade.png"
       ]
     },
     "supplied_jets": {
