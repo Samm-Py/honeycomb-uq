@@ -28,6 +28,7 @@ def main():
         ("workflow", "tutorial_workflow.py"),
         ("surrogate", "tutorial_surrogate.py"),
         ("files", "tutorial_files.py"),
+        ("cpp_model", "tutorial_cpp_model.py"),       # needs SPARROW_ROOT, CMake and a C++ compiler
         ("supplied_jets", "tutorial_supplied_jets.py"),
         ("directional", "tutorial_directional.py"),
         ("local_pca", "tutorial_local_pca.py"),
@@ -54,7 +55,7 @@ def main():
         with redirect_stdout(captured):
             if name == "supplied_jets":
                 namespace["main"]()
-            elif name in ("workflow", "surrogate", "files"):
+            elif name in ("workflow", "surrogate", "files", "cpp_model"):
                 namespace["run"](destination)
             else:
                 namespace["run"](destination, n_samples=100000, validation_samples=20000)

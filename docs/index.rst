@@ -3,7 +3,7 @@ Honeycomb UQ
 
 .. note::
 
-   This documentation is a work in progress. The quick start, the first three tutorials and :doc:`how_it_works`
+   This documentation is a work in progress. The quick start, the first four tutorials and :doc:`how_it_works`
    follow the workflow as it stands; the other tutorials are being rewritten around it.
 
 Honeycomb UQ propagates uncertainty through a model with SROM-TSE, a surrogate built from derivatives of any
@@ -79,7 +79,14 @@ Where next
    :hidden:
 
    installation
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Background
+   :hidden:
+
    how_it_works
+   computing_tses
 
 .. toctree::
    :maxdepth: 2

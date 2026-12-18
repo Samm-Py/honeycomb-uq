@@ -25,6 +25,11 @@ def main():
     expected = 1 + x + 2*y + x*x + x*y + 2*y*y
     assert_allclose(surrogate.predict(points), expected, rtol=1e-12, atol=1e-12)
     print("CPU optimization, compiled model, and prediction: PASS", flush=True)
+    from pathlib import Path
+    headers = Path(ss.include_dir())
+    if not (headers / "honeycomb_uq" / "export.hpp").is_file() or Path(ss.__file__).parent not in headers.parents:
+        raise RuntimeError(f"the C++ headers did not ship inside the installed package: {headers}")
+    print(f"C++ headers for custom models: PASS ({headers})", flush=True)
 
     if args.gpu:
         import torch

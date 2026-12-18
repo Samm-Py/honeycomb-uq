@@ -140,6 +140,28 @@ def measured_costs(d, P, rank=None):
     return [1+(comb(m+p, p)-1)/MEASURED_SLOPE for p in range(P+1)]
 
 
+def timed_costs(model, points, P, repeats=5):
+    """c(p) for p = 0..P timed on `model` itself: the best of `repeats` timings of its TSEs of order p at `points`
+    (n by d), over the same for plain runs (`values` where the model has it, else order-0 TSEs), so c(0) = 1. Give
+    enough points that one call takes well over a millisecond, at inputs typical of the study."""
+    from time import perf_counter
+    x = np.ascontiguousarray(points, dtype=float)
+    if x.ndim != 2 or len(x) == 0:
+        raise ValueError("points must have shape (n, d), n >= 1")
+    if int(repeats) < 1:
+        raise ValueError("repeats must be at least 1")
+
+    def best(call):
+        times = []
+        for _ in range(int(repeats)):
+            start = perf_counter()
+            call()
+            times.append(perf_counter()-start)
+        return min(times)
+    plain = best(lambda: values(model, x))
+    return [1.0]+[best(lambda p=p: model.jets(x, p))/plain for p in range(1, int(P)+1)]
+
+
 def nodes(problem):
     """The go/no-go's anchors, K0 = max(16, 2m + 1), m the cells' dimension (the rank for reduced cells)."""
     m = problem.law.dimension if problem.rank is None else problem.rank

@@ -32,8 +32,18 @@ The problem
 
 ``costs`` are the cost of a TSE of each order in runs, c(0) = 1 being a plain
 run. Time them on the derivative tool where possible; the workflow uses them to
-choose the order of least cost and to count what a request spends. The batch
-size ``B`` trades runs for round trips: each build is one request, and a larger
+choose the order of least cost and to count what a request spends. For a model
+Python can call, ``timed_costs`` does the timing:
+
+.. autofunction:: honeycomb_uq.workflow.timed_costs
+
+Where nothing meaningful can be timed, two fallbacks give costs from the number of Taylor coefficients:
+
+.. autofunction:: honeycomb_uq.workflow.coefficient_costs
+
+.. autofunction:: honeycomb_uq.workflow.measured_costs
+
+The batch size ``B`` trades runs for round trips: each build is one request, and a larger
 batch rounds each build up to whole batches of anchors.
 
 The study

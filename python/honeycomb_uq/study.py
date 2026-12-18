@@ -349,8 +349,8 @@ def _rows_csv(runs, d, answers=None):
 def problem(law, eps, P, costs, *, rank=None, B=1, budget=128, resumable=True, seed=0, d_eff=None):
     """The workflow's problem with the paper's settings, from what a user knows: the input law, the target `eps`
     (relative RMS error), the highest order `P` the derivative tool gives, and `costs`, the cost c(p) of a TSE of each
-    order p = 0..P in runs (timed on the tool where possible; workflow.coefficient_costs and
-    workflow.measured_costs are fallbacks). Optional: `rank` for reduced cells (local directions per cell), the batch
+    order p = 0..P in runs (timed on the tool where possible, as workflow.timed_costs does for a model Python can
+    call; workflow.coefficient_costs and workflow.measured_costs are fallbacks). Optional: `rank` for reduced cells (local directions per cell), the batch
     size `B` (each build adds whole batches of B anchors), the `budget` in cells, `resumable` (the tool can add
     derivatives to a finished run), the `seed`, and `d_eff` (computed by the locality check when not given).
 

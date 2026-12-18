@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,22 @@ class TutorialTests(unittest.TestCase):
         self.assertAlmostEqual(summary["rough_runs"], 44.4, delta=0.05)
         self.assertEqual(len(summary["rough_failed"]), 1)
         self.assertIn("did not converge", summary["rough_failed"][0])
+
+    @unittest.skipUnless(os.environ.get("SPARROW_ROOT") and shutil.which("cmake")
+                         and (os.environ.get("CXX") or shutil.which("c++")), "needs SPARROW_ROOT, CMake and a C++ compiler")
+    def test_cpp_model(self):
+        # Pins the claims of Tutorial 4: the reader's CMake build, the checks, and the two outcomes at the tie.
+        with tempfile.TemporaryDirectory() as directory:
+            out = self.run_script("tutorial_cpp_model.py", "--output-dir", directory, "--no-plot", timeout=600).stdout
+        self.assertIn("a model in Python: accepted", out)
+        self.assertIn("cpp:libcolebrook.so takes 2 inputs, TSEs of orders 0 to 6", out)
+        self.assertIn("value check: 0 of 2000 values differ from the plain runs", out)
+        gaps = [float(line.split()[-1]) for line in out.splitlines() if line.startswith("derivative check")]
+        self.assertEqual(len(gaps), 2)
+        self.assertLess(max(gaps), 1e-6)
+        self.assertIn("outcome: accepted, at order 2\nbuild:  16 cells, estimate 0.0034", out)
+        self.assertIn("true error against 200000 fresh plain runs: 0.0041", out)
+        self.assertIn("with c(2) = 1.9: order 1, 40 cells, estimate 0.0099, true error 0.0131", out)
 
     def test_supplied_jets(self):
         result = self.run_script("tutorial_supplied_jets.py")

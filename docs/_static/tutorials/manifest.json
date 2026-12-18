@@ -9,9 +9,10 @@
   "honeycomb_uq": "0.1.0",
   "module_sha256": "fe849c86e4c8d9f648487cf44eee1159f2c189fbdb9cc961a68bfd1e3862c87c",
   "python_sources_sha256": {
-    "python/honeycomb_uq/__init__.py": "f41683ace222b5dde3f551cf144a6f2e4611db72183bc6b740f2fae19b7ad950",
+    "python/honeycomb_uq/__init__.py": "6d33731fdc62a14ff5e7b218e0591f937183c8ced747dffdb0f7991b97527462",
     "python/honeycomb_uq/_torch_objective.py": "7b1b62ca42326301a39e284602a2bd311affddf8a0a0dcd4c8c4eb45d02ba8d1",
     "python/honeycomb_uq/anchors.py": "45b4b86f7901fca5b4c5a166dcd9b9850732b13f73a3e5887711e22f04406200",
+    "python/honeycomb_uq/cpp_model.py": "57870e6a978c11f07cab269fa5f4c520e73cb4dcf714e4e391a7965c8f313307",
     "python/honeycomb_uq/cuda.py": "c3c78382b26f48de0236e36643616b6b69482bd78117f86b8491221d2b418892",
     "python/honeycomb_uq/directions.py": "9d08009fb1671796385f5cd31e69a65d950a9c696b228ecae5211829e2aaf051",
     "python/honeycomb_uq/distributions.py": "a5808178b2eb7051aafcb2084a5c3ec918eff0803e95657d329b1cd9cfcb9ee1",
@@ -22,12 +23,12 @@
     "python/honeycomb_uq/prepared.py": "95a34e964f528d8524ad4c66592dd2d5965c3d1c5e1e9bdcc0a922cdaa3a6f0d",
     "python/honeycomb_uq/sampling.py": "2d67630464d7e7ceb1e5b611acca2722653d15828b05d24f397ad86fadf16fb4",
     "python/honeycomb_uq/sensitivity.py": "37c552c013d253f7789d264116d09cb45759136ede28b42642a068ccd33ca0b3",
-    "python/honeycomb_uq/study.py": "41998059d34187dffb78a3ffc61a81322c433f4529e64e9947853bfd5dee2717",
+    "python/honeycomb_uq/study.py": "b6887ca0c864e2cc1dbaa3d4cd9f20145339b1dedb9d98dfda9ea9a2cf7efc00",
     "python/honeycomb_uq/surrogate.py": "a65b3b549ddf1afe7f87585fe2daddc677b62e0db77c900f4d876a7ec323d843",
     "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
-    "python/honeycomb_uq/workflow.py": "758ca7a4af3622dd71fd29d56e4f94e38fb33a4b08bfce5b636b5cee90e26c97"
+    "python/honeycomb_uq/workflow.py": "7e920a41a64dd5e4c27d8d4a0b322237e2eabeb0fb15190094167da8189fd1cb"
   },
-  "generator_sha256": "33a7d559a4d181c46cfb12acb07aeef78513a8b75d01f4728d286d3200438a28",
+  "generator_sha256": "1bf60e4e73029f4ef89a88ab64f09fc45f7e50031fec82195afe9973888004ae",
   "tutorials": {
     "workflow": {
       "source": "examples/tutorial_workflow.py",
@@ -65,6 +66,15 @@
         "requests.png",
         "returned-01-head.txt",
         "summary.json"
+      ]
+    },
+    "cpp_model": {
+      "source": "examples/tutorial_cpp_model.py",
+      "sha256": "2ecedbd0bd5a78544aeae17f3dc496ce26d1fe83421b9a02984bf9d600c0ce05",
+      "assets": [
+        "model.png",
+        "output.txt",
+        "routes.png"
       ]
     },
     "supplied_jets": {

@@ -389,6 +389,18 @@ Unsupported shapes raise before derivative construction. Custom C++ adapters and
 supplied jets can use other ranks/orders subject to resource limits.
 See :doc:`../MODEL_INTEGRATION` for custom C++ models and numeric jet providers.
 
+.. autoclass:: honeycomb_uq.CppModel
+   :members: preflight, jets, values
+
+``CppModel`` loads a model of your own, compiled from C++ with SPARROW: the
+model is written once, templated on the number type, and a three-line source
+file exports it with ``HONEYCOMB_EXPORT_MODEL(Model, inputs, highest_order)``
+from ``honeycomb_uq/export.hpp`` (:doc:`cpp`). Build that file into a shared
+library with SPARROW's include folder and ``include_dir()`` on the include
+path. The library has no Python dependency, so one build serves every Python.
+
+.. autofunction:: honeycomb_uq.include_dir
+
 .. autofunction:: honeycomb_uq.multi_indices
 
 The layout is graded total degree, with earlier exponents descending inside a

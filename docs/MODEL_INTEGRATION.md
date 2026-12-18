@@ -34,10 +34,25 @@ instantiation is made. Validate coefficient/storage costs before choosing a larg
 shape. The adapter reads coefficients by multi-index rather than assuming that
 SPARROW's internal storage layout matches the surrogate.
 
-Expose the resulting numeric coefficient array through your own extension, or
-register the model in `src/python_module.cpp` and add its supported dimensions to
-`SparrowModel._dimensions`. The standalone C++ test demonstrates a custom model
-that is not part of the Python registry. Automated plugin compilation is deferred.
+To use the model from Python, export it from a source file of its own and build
+that file into a shared library:
+
+```cpp
+#include "honeycomb_uq/export.hpp"
+#include "my_model.hpp"
+HONEYCOMB_EXPORT_MODEL(MyModel, 2, 6)     // 2 inputs, TSEs of orders 0..6
+```
+
+with SPARROW's include folder and `honeycomb_uq.include_dir()` on the include path
+(for example `c++ -O2 -std=c++17 -shared -fPIC -I<sparrow>/include -I<include_dir>
+my_module.cpp -o libmy_model.so`). `MyModel` is default-constructible and its
+templated `operator()` takes `std::array<T, D>`. Then
+`honeycomb_uq.CppModel("libmy_model.so")` is a provider like `SparrowModel`: give it
+to `Study.drive` or `SROM.build`. Its TSEs come from `jets`, and its plain runs from
+`values`, which runs the model on doubles. A C++ exception in the model becomes a Python
+`RuntimeError` with its message, which the workflow records as a failed run. The
+library has no Python dependency. Directional TSEs are not exported yet; the
+standalone C++ test demonstrates the adapter on its own.
 
 ## External normalized jets
 

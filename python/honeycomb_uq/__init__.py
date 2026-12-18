@@ -13,6 +13,7 @@ from .output import OutputDistribution
 from .validation import ValidationReport
 from .anchors import AnchorBudget, anchor_budget, coverage_anchors
 from .study import DivergedError, Request, Run, Study, problem
+from .cpp_model import CppModel, include_dir
 
 __all__ = ["Independent", "MultivariateNormal", "Empirical", "Normal", "Uniform", "Lognormal", "Gamma", "Exponential",
            "Beta", "Triangular", "Gumbel", "Weibull", "InputSROM",
@@ -22,5 +23,5 @@ __all__ = ["Independent", "MultivariateNormal", "Empirical", "Normal", "Uniform"
            "CellStratifiedSampler", "IIDSampler", "cell_sampler", "PreparedPoints",
            "ShapleyEffects", "SobolIndices", "dependence_scheme", "model_sobol_indices", "model_shapley_effects", "OutputDistribution",
            "ValidationReport", "coverage_anchors", "anchor_budget", "AnchorBudget",
-           "Study", "problem", "Run", "Request", "DivergedError"]
+           "Study", "problem", "Run", "Request", "DivergedError", "CppModel", "include_dir"]
 __version__ = "0.1.0"

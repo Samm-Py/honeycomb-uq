@@ -1,10 +1,23 @@
 """Build the thin C++ binding with CMake; SPARROW remains an external dependency."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
+from setuptools.command.build_py import build_py
+
+
+class BuildPyWithHeaders(build_py):
+    """Ship the C++ headers inside the package (honeycomb_uq/include), for include_dir() and CppModel libraries."""
+    def run(self):
+        super().run()
+        source = Path(__file__).resolve().parent / "include" / "honeycomb_uq"
+        target = Path(self.build_lib) / "honeycomb_uq" / "include" / "honeycomb_uq"
+        target.mkdir(parents=True, exist_ok=True)
+        for header in sorted(source.glob("*.hpp")):
+            shutil.copy2(header, target / header.name)
 
 
 class CMakeBuild(build_ext):
@@ -24,4 +37,4 @@ class CMakeBuild(build_ext):
 
 
 setup(ext_modules=[Extension("honeycomb_uq._core", sources=[])],
-      cmdclass={"build_ext": CMakeBuild})
+      cmdclass={"build_ext": CMakeBuild, "build_py": BuildPyWithHeaders})
