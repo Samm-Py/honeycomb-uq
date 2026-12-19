@@ -337,6 +337,14 @@ reports the share dropped (1.6--5.3% on the thermal fin's bounded law), and cell
 probabilities still come from the true law. If almost no projections remain
 inside, the subspace barely meets the support and placement stops with an error.
 
+``cap_in_plane=True`` places the anchors by coverage of the law of the projection itself: the draws are taken in the
+plane, and the cap is a ball in the plane's own whitened coordinates rather than the law's ball in all :math:`d`
+coordinates, which barely limits the plane. For Gaussian inputs the plane's coordinates are Gaussian and the cap's
+radius is exact; for other independent inputs it is the weighted quantile of a fixed-seed pool of the inputs' draws,
+widened along the plane in their normal scores and projected. An empirical law is bounded and has no cap: its points,
+projected, are the plane's distribution exactly. A surrogate on these anchors clamps in the plane. The workflow's
+supplied directions (``directions`` in :func:`honeycomb_uq.problem`) use it.
+
 .. code-block:: python
 
    hc.anchor_budget(law, order=3, gain=10).message

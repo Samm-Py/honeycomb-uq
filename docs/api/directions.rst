@@ -122,7 +122,7 @@ Record the seed and batch size. Repeatability is expected for identical settings
 and numerical libraries; some samplers consume their random stream differently
 when batch sizes change. Use separate seeds for anchor construction, geometry,
 subsequent order-selection pilots, final integration, and response validation.
-See :doc:`../tutorials/local_pca` for a response-sensitivity counterexample.
+See :doc:`../tutorials/many_inputs` for both kinds of directions in the workflow.
 
 Response-driven directions (active subspaces)
 -----------------------------------------------

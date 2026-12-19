@@ -190,6 +190,44 @@ class AtlasTests(unittest.TestCase):
         directional = model.directional_jets(anchors, np.repeat(rotation[None], len(anchors), axis=0), 6)
         assert_allclose(directional, reference(6, rotation), atol=1e-12, rtol=1e-12)
 
+    def test_all_honeycomb_ridge_coefficients_against_analytic_formula(self):
+        # f(x) = h(W^T x) + 0.003 |x|^2 in 20 inputs, h the honeycomb function, W ridge_polynomial's two orthonormal
+        # directions. Along a basis B at a: each wave gives k^|a| v^a cos(k (W u).a + |a| pi/2) / (3 a!) with v = B^T W u,
+        # and the bowl 0.003 (|a|^2 + 2 (B^T a).t + t^T B^T B t).
+        d, k, s, delta = 20, 2*np.pi, np.sqrt(3)/2, .003
+        i = np.arange(d)
+        W = np.stack([np.ones(d)/np.sqrt(d), (i-(d-1)/2)/np.sqrt(d*(d*d-1)/12)], axis=1)
+        waves = np.array([[1., 0.], [-.5, s], [-.5, -s]])
+        rng = np.random.default_rng(29)
+        anchors = rng.normal(0., .2, size=(4, d))
+
+        def reference(order, B):
+            r = B.shape[1]
+            index = np.asarray(ss.multi_indices(r, order), dtype=int)
+            out = np.zeros((len(anchors), len(index)))
+            G, linear = B.T @ B, anchors @ B
+            for col, a in enumerate(index):
+                n = int(a.sum())
+                for u in waves:
+                    v = B.T @ (W @ u)
+                    out[:, col] += (k**n*np.prod(v**a)*np.cos(k*anchors @ (W @ u)+n*np.pi/2)
+                                    /(3*np.prod([math.factorial(int(m)) for m in a])))
+                nz = np.flatnonzero(a)
+                if n == 0: out[:, col] += delta*np.sum(anchors**2, axis=1)
+                elif n == 1: out[:, col] += 2*delta*linear[:, nz[0]]
+                elif n == 2: out[:, col] += delta*(G[nz[0], nz[0]] if len(nz) == 1 else 2*G[nz[0], nz[1]])
+            return out
+
+        model = ss.SparrowModel('honeycomb_ridge')
+        assert_allclose(model.jets(anchors, 2), reference(2, np.eye(d)), atol=1e-12, rtol=1e-12)
+        for rank in (1, 2, 3):
+            B = rng.normal(0., .5, size=(d, rank))          # not orthonormal: magnitudes are kept
+            directional = model.directional_jets(anchors, np.repeat(B[None], len(anchors), axis=0), 6)
+            with self.subTest(rank=rank):
+                assert_allclose(directional, reference(6, B), atol=1e-12, rtol=1e-12)
+        with self.assertRaises(ValueError):
+            model.jets(anchors, 3)
+
     def test_invalid_atlases(self):
         with self.assertRaises(ValueError): ss.InputSROM([[0],[1]],[.2,.2])
         for support,coefficients,order in (([[0],[0]],[[1],[2]],0),

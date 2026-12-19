@@ -266,6 +266,8 @@ def _settings(problem, n, tolerance):
     """The study's settings, JSON-ready: every Problem field but the model and the law, the draws and the tolerance."""
     fields = {f.name: getattr(problem, f.name) for f in dataclasses.fields(problem) if f.name not in ("model", "law")}
     fields["costs"] = [float(c) for c in fields["costs"]]
+    if fields.get("directions") is not None:
+        fields["directions"] = np.asarray(fields["directions"], dtype=float).tolist()
     return {"problem": json.loads(json.dumps(fields, default=float)), "n": int(n), "tolerance": float(tolerance)}
 
 
@@ -346,27 +348,103 @@ def _rows_csv(runs, d, answers=None):
     return handle.getvalue()
 
 
-def problem(law, eps, P, costs, *, rank=None, B=1, budget=128, resumable=True, seed=0, d_eff=None):
+def problem(law, eps, P, costs, *, rank=None, directions=None, directions_kind=None, floor_order=None,
+            floor_samples=None, B=1, budget=128, resumable=True, seed=0, d_eff=None):
     """The workflow's problem with the paper's settings, from what a user knows: the input law, the target `eps`
     (relative RMS error), the highest order `P` the derivative tool gives, and `costs`, the cost c(p) of a TSE of each
     order p = 0..P in runs (timed on the tool where possible, as workflow.timed_costs does for a model Python can
-    call; workflow.coefficient_costs and workflow.measured_costs are fallbacks). Optional: `rank` for reduced cells (local directions per cell), the batch
+    call; workflow.coefficient_costs and workflow.measured_costs are fallbacks). Optional: `rank` for reduced cells
+    (local directions per cell), or `directions`, a (D, r) basis of supplied directions (an active subspace, the
+    physics, an earlier study) or an ActiveSubspace selection: every cell then lies along them, with anchors on the
+    plane through the mean and the cap in that plane, for any input law (for unbounded non-Gaussian inputs the cap's
+    radius comes from draws; an Empirical law has no cap). When the inputs' spreads differ, `directions_kind` says what
+    a raw basis is: "gradient" if the response depends on B^T x, "plane" if B spans the plane the anchors lie on (the
+    workflow projects in standard deviations, so a gradient basis's plane is B with each input's component scaled by its
+    variance; an ActiveSubspace selection needs neither). With either, the reduction floor is measured by TSE steps from
+    the first step's anchors, each along the discarded part of one draw: `floor_order` is their order (default min(4,
+    P), at most P) and `floor_samples` the steps per anchor (default 4). More samples cut the floor's noise; each step
+    costs `floor_order` coefficients. The floor is an estimate, not a bound: at order 1 a step sees only the response's
+    slope across the kept directions, so a response flat across them at the anchors gives 0. The report's
+    ``floor_last``, the last term's share of the floor, is large when the order may cut the steps short (always 1 at
+    order 1). Also optional: the batch
     size `B` (each build adds whole batches of B anchors), the `budget` in cells, `resumable` (the tool can add
     derivatives to a finished run), the `seed`, and `d_eff` (computed by the locality check when not given).
 
-    Settings filled in: the go/no-go first step; for reduced cells the cross-check over the 2r nearest anchors
-    (stencil "rank") and the reduction floor from TSEs along four discarded directions per node at order 4; d_eff
-    from anchor_budget(law, seed=0). Every other setting is workflow.Problem's default."""
+    Settings filled in: the go/no-go first step; for reduced cells and supplied directions the cross-check over the
+    2r nearest anchors (stencil "rank") and the reduction floor's steps (with supplied directions the floor is exact in
+    expectation when the discarded part is independent of the kept one, as for independent normal inputs of equal
+    variance; an approximation otherwise); d_eff from
+    anchor_budget(law, seed=0), along the directions when they are supplied. Every other setting is workflow.Problem's
+    default."""
     from .anchors import anchor_budget
     costs = [float(c) for c in costs]
     if len(costs) != int(P)+1:
         raise ValueError(f"costs must give c(p) for p = 0..{P}: {P+1} values, not {len(costs)}")
+    reduced = {}
+    if rank is not None or directions is not None:
+        if int(P) < 1:
+            raise ValueError("reduced cells and supplied directions need P >= 1: the reduction floor's TSE steps "
+                             "need at least order 1")
+        floor_order = min(4, int(P)) if floor_order is None else _whole(floor_order, "floor_order")
+        if floor_order > int(P):
+            raise ValueError(f"floor_order must be at most P = {int(P)}, the highest order the tool gives, "
+                             f"not {floor_order}")
+        floor_samples = 4 if floor_samples is None else _whole(floor_samples, "floor_samples")
+        reduced = {"stencil": "rank", "floor_tse": floor_samples, "floor_order": floor_order}
+    elif floor_order is not None or floor_samples is not None:
+        raise ValueError("floor_order and floor_samples set the reduction floor, which needs rank or directions")
+    if directions is not None:
+        from .anchors import _Plane, _subspace
+        from .directions import DirectionSelection
+        if rank is not None:
+            raise ValueError("give rank (local directions per cell) or directions (supplied), not both")
+        selected = isinstance(directions, DirectionSelection)
+        directions = _subspace(directions, law.dimension)
+        if np.linalg.matrix_rank(directions) < directions.shape[1]:
+            raise ValueError("supplied directions must be linearly independent")
+        directions = _plane_of(law, directions, directions_kind, selected)
+        _Plane(law, directions)                  # a law the plane can carry, or a clear error
+    elif directions_kind is not None:
+        raise ValueError("directions_kind says what supplied directions are: give directions too")
     if d_eff is None:
-        d_eff = float(anchor_budget(law, seed=0).effective_dimension)
-    reduced = {} if rank is None else {"stencil": "rank", "floor_tse": 4, "floor_order": 4}
+        d_eff = float(anchor_budget(law, seed=0, **({} if directions is None else
+                                                     {"directions": directions, "cap_in_plane": True})).effective_dimension)
     return workflow.Problem(model=None, law=law, eps=float(eps), costs=costs, d_eff=float(d_eff), P=int(P), B=int(B),
                             budget=int(budget), rank=None if rank is None else int(rank), resumable=bool(resumable),
-                            seed=int(seed), **reduced)
+                            seed=int(seed), directions=directions, **reduced)
+
+
+def _plane_of(law, basis, kind, selected):
+    """The plane's directions from supplied ones. The workflow projects onto the plane orthogonally in the cell metric
+    (standard deviations), so the directions a response depends on (its gradient, f = g(B^T x)) span the plane B/w^2,
+    w the metric's weights: each input's component scaled by its variance. An ActiveSubspace selection already spans
+    the plane (its bases are V/w); with equal spreads the two kinds coincide; otherwise the user says which."""
+    if kind not in (None, "plane", "gradient"):
+        raise ValueError('directions_kind must be "gradient" (the response depends on B^T x) or "plane" (B spans the '
+                         'plane the anchors lie on)')
+    if selected:
+        if kind == "gradient":
+            raise ValueError("an ActiveSubspace selection already spans the plane (its bases are V/w): pass it without "
+                             "directions_kind='gradient'")
+        return basis
+    w = np.asarray(workflow.metric(law), dtype=float)
+    if kind is None:
+        if np.all(w == w[0]):
+            return basis                         # equal spreads: both kinds give this plane
+        raise ValueError(
+            "the inputs' spreads differ, so say what the directions are: directions_kind='gradient' if the response "
+            "depends on B^T x (combinations known from physics or an earlier study), or 'plane' if B spans the plane "
+            "the anchors lie on (as an ActiveSubspace selection's bases do). The workflow projects in standard "
+            "deviations, so a gradient direction's plane is B with each input's component scaled by its variance; "
+            "taking one kind for the other can leave the response's main variation in the discarded directions")
+    return basis/w[:, None]**2 if kind == "gradient" else basis
+
+
+def _whole(value, name):
+    """A whole number of at least 1 (not a bool or a float)."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value < 1:
+        raise ValueError(f"{name} must be a whole number of at least 1, not {value!r}")
+    return int(value)
 
 
 class Study:

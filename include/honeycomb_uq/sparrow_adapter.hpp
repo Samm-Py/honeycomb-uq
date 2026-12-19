@@ -120,5 +120,21 @@ struct RidgePolynomial {
         return 1+u+2*v+u*u+u*v+2*v*v;
     }
 };
+// The honeycomb function of RidgePolynomial's two directions, plus a small bowl 0.003 |x|^2 in every input: a response
+// that varies mostly along a plane, used by the many-inputs tutorial.
+struct HoneycombRidge {
+    template<class Container> auto operator()(const Container& x) const {
+        using T = typename Container::value_type;
+        const double d = static_cast<double>(x.size());
+        T u = 0, v = 0, q = 0;
+        for (std::size_t a = 0; a < x.size(); ++a) {
+            u = u+x[a]/std::sqrt(d);
+            v = v+x[a]*(static_cast<double>(a)-(d-1)/2)/std::sqrt(d*(d*d-1)/12);
+            q = q+x[a]*x[a];
+        }
+        const std::array<T,2> plane{u, v};
+        return Honeycomb{}(plane)+0.003*q;
+    }
+};
 } // namespace models
 } // namespace honeycomb::uq

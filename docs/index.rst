@@ -3,8 +3,8 @@ Honeycomb UQ
 
 .. note::
 
-   This documentation is a work in progress. The quick start, the first four tutorials and :doc:`how_it_works`
-   follow the workflow as it stands; the other tutorials are being rewritten around it.
+   This documentation is a work in progress. The quick start, the first five tutorials and :doc:`how_it_works`
+   follow the workflow as it stands; the last tutorial predates it.
 
 Honeycomb UQ propagates uncertainty through a model with SROM-TSE, a surrogate built from derivatives of any
 order. The inputs are split into Voronoi cells, as in a stochastic reduced order model (SROM), around anchors:
@@ -25,7 +25,8 @@ gives, and the cost of a TSE of each order in model runs. It then
    the target or the budget ends;
 4. delivers the surrogate with its error estimate.
 
-For many inputs, each cell's TSE is taken along a few directions (``rank``). The workflow never calls the model
+For many inputs, each cell's TSE is taken along a few directions: those along which the input distribution varies
+most in the cell (``rank``), or directions you supply (``directions``). The workflow never calls the model
 itself: it asks for the runs each step needs and waits for their results, so the runs can be made anywhere, in any
 tool, and a study can be resumed days later (:doc:`api/study`).
 
@@ -68,7 +69,8 @@ Where next
 - :doc:`tutorials/files`: models that run elsewhere, through a study kept in a folder and its request files.
 - :doc:`api/study`: the ask-tell interface, for models run outside Python.
 - :doc:`how_it_works`: each step of the workflow explained, with a clickable flowchart.
-- :doc:`tutorials/index`: the other tutorials, on supplied TSEs and directions.
+- :doc:`tutorials/many_inputs`: 20 inputs, with each cell's TSE along a few directions.
+- :doc:`tutorials/index`: every tutorial.
 - :doc:`api/index`: the reference for every class and function.
 
 :doc:`IMPLEMENTATION_STATUS` lists what is implemented and its known limits.

@@ -141,6 +141,28 @@ yet complete.
   budgeted, and usable as `directions=` in `build` and `fit`. Checks cover
   recovering the ridge exactly, metric consistency, the directional-jet
   path, the contrast with local PCA on isotropic inputs, and budgets.
+- Supplied directions in the workflow (`hc.problem(..., directions=B)`, off by
+  default): every cell along one basis, anchors on the plane through the mean
+  (`coverage_anchors(cap_in_plane=True)`), the cap and the clamp in the plane,
+  and the reduction floor from TSEs along discarded directions, for any input
+  law. Gaussian inputs exactly; an Empirical law (bounded, no cap) from its
+  points projected; other independent inputs with the cap's radius, tail and edge draws
+  from the inputs' normal scores widened along the plane and projected, the
+  checks predicting at the inputs themselves (a bounded or one-sided support can
+  leave the plane) and measuring distances at their projections. Measured on
+  the 20-input honeycomb ridge, target 1%, five seeds each: lognormal inputs
+  true errors 0.73-0.91%, Gumbel 0.63-0.80%, uniform 1.15-1.21% (over the
+  target, within twice it), normal 0.88-1.06%. Checks cover
+  the two-input problem reproduced on an exact plane,
+  the cap and clamp through save and load, the floor against its closed form,
+  refusals, and replay through a study and its request files; for non-Gaussian
+  inputs, the sampled radius against the exact one on Gaussian inputs and its
+  probability on lognormal ones, the workflow with lognormal (capped) and
+  uniform (uncapped) inputs, and a lognormal study reopened from its folder.
+- The reduction floor's settings in `hc.problem`: `floor_order` (the order of
+  its TSE steps, default min(4, P), at most P) and `floor_samples` (steps per
+  first-step anchor, default 4), for reduced cells and supplied directions.
+  Checks cover the defaults, the refusals, and a tool that stops at order 2.
 - Locality and anchor budgets: `coverage_anchors` reports the locality ratio and
   warns when cells cannot localize; `directions=` places anchors along a common
   subspace; `anchor_budget` fits the effective dimension from coverage

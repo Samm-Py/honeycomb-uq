@@ -1,6 +1,7 @@
 """Run tutorial programs and capture reproducible documentation exhibits.
 
-Run from the repository root: PYTHONPATH=python python docs/generate_tutorial_assets.py
+Run from the repository root: PYTHONPATH=python python docs/generate_tutorial_assets.py [NAME ...]
+With names (workflow, many_inputs, ...), only those tutorials are generated; the manifest keeps the others' entries.
 """
 from contextlib import redirect_stdout
 import hashlib
@@ -22,16 +23,15 @@ os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "honeyco
 import honeycomb_uq as hc
 
 
-def main():
+def main(names=()):
     output = ROOT / "docs" / "_static" / "tutorials"
     tutorials = [
         ("workflow", "tutorial_workflow.py"),
         ("surrogate", "tutorial_surrogate.py"),
         ("files", "tutorial_files.py"),
         ("cpp_model", "tutorial_cpp_model.py"),       # needs SPARROW_ROOT, CMake and a C++ compiler
+        ("many_inputs", "tutorial_many_inputs.py"),
         ("supplied_jets", "tutorial_supplied_jets.py"),
-        ("directional", "tutorial_directional.py"),
-        ("local_pca", "tutorial_local_pca.py"),
     ]
     manifest = {
         "description": "Generated tutorial snapshots; not a paper benchmark study.",
@@ -46,7 +46,15 @@ def main():
         "generator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "tutorials": {},
     }
+    unknown = set(names)-{name for name, _ in tutorials}
+    if unknown:
+        raise SystemExit(f"unknown tutorials: {', '.join(sorted(unknown))}")
+    if names and (output / "manifest.json").exists():
+        kept = json.loads((output / "manifest.json").read_text())["tutorials"]
+        manifest["tutorials"] = {name: kept[name] for name, _ in tutorials if name in kept and name not in names}
     for name, filename in tutorials:
+        if names and name not in names:
+            continue
         source = ROOT / "examples" / filename
         namespace = runpy.run_path(str(source))
         destination = output / name
@@ -55,10 +63,8 @@ def main():
         with redirect_stdout(captured):
             if name == "supplied_jets":
                 namespace["main"]()
-            elif name in ("workflow", "surrogate", "files", "cpp_model"):
-                namespace["run"](destination)
             else:
-                namespace["run"](destination, n_samples=100000, validation_samples=20000)
+                namespace["run"](destination)
         (destination / "output.txt").write_text(captured.getvalue())
         for folder in [p for p in destination.iterdir() if p.is_dir()]:
             shutil.rmtree(folder)              # working folders (a study and its returned files), not exhibits
@@ -68,8 +74,9 @@ def main():
             "assets": sorted(p.name for p in destination.iterdir() if p.is_file()),
         }
         print(f"Generated {name} tutorial assets")
+    manifest["tutorials"] = {name: manifest["tutorials"][name] for name, _ in tutorials if name in manifest["tutorials"]}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

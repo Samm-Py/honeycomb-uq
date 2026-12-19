@@ -7,28 +7,28 @@
     "matplotlib": "3.10.0"
   },
   "honeycomb_uq": "0.1.0",
-  "module_sha256": "fe849c86e4c8d9f648487cf44eee1159f2c189fbdb9cc961a68bfd1e3862c87c",
+  "module_sha256": "40ce137122da7a2b9c3e185e31e8fcf9e3234235b20e3c2a5368ed05123c2a3c",
   "python_sources_sha256": {
     "python/honeycomb_uq/__init__.py": "6d33731fdc62a14ff5e7b218e0591f937183c8ced747dffdb0f7991b97527462",
     "python/honeycomb_uq/_torch_objective.py": "7b1b62ca42326301a39e284602a2bd311affddf8a0a0dcd4c8c4eb45d02ba8d1",
-    "python/honeycomb_uq/anchors.py": "45b4b86f7901fca5b4c5a166dcd9b9850732b13f73a3e5887711e22f04406200",
+    "python/honeycomb_uq/anchors.py": "eb4e7d8557a4e2f150881b9b0aba5a10f82d33acf36e28daef49b9f6dd56a34b",
     "python/honeycomb_uq/cpp_model.py": "57870e6a978c11f07cab269fa5f4c520e73cb4dcf714e4e391a7965c8f313307",
     "python/honeycomb_uq/cuda.py": "c3c78382b26f48de0236e36643616b6b69482bd78117f86b8491221d2b418892",
-    "python/honeycomb_uq/directions.py": "9d08009fb1671796385f5cd31e69a65d950a9c696b228ecae5211829e2aaf051",
+    "python/honeycomb_uq/directions.py": "ae6d25cd7d3a21d980a25d73444e502cf9f499d4747e4655f3195fede39d3bba",
     "python/honeycomb_uq/distributions.py": "a5808178b2eb7051aafcb2084a5c3ec918eff0803e95657d329b1cd9cfcb9ee1",
     "python/honeycomb_uq/optimizer.py": "2c367adb71e131132945f14ae5d3cb8296188657ce4a648e09cd865d71192d87",
     "python/honeycomb_uq/orders.py": "90e0770cbac1b9ed2f80a901e869187bdc87c060f84804c2bb3c5a09c18f8e5f",
     "python/honeycomb_uq/output.py": "93aa8816306572b41ea71e39fe2a6f540a3135941dfc61d73f8e60c84b1907ad",
     "python/honeycomb_uq/persistence.py": "03594c665ffe984c293c827336fd668d4b4a9de515c73ef9e8814d004c98e097",
-    "python/honeycomb_uq/prepared.py": "95a34e964f528d8524ad4c66592dd2d5965c3d1c5e1e9bdcc0a922cdaa3a6f0d",
+    "python/honeycomb_uq/prepared.py": "c19bd89e346a3e70e8740b717650a67da0ac73bf465ae10c3c0daa450097363c",
     "python/honeycomb_uq/sampling.py": "2d67630464d7e7ceb1e5b611acca2722653d15828b05d24f397ad86fadf16fb4",
     "python/honeycomb_uq/sensitivity.py": "37c552c013d253f7789d264116d09cb45759136ede28b42642a068ccd33ca0b3",
-    "python/honeycomb_uq/study.py": "b6887ca0c864e2cc1dbaa3d4cd9f20145339b1dedb9d98dfda9ea9a2cf7efc00",
-    "python/honeycomb_uq/surrogate.py": "a65b3b549ddf1afe7f87585fe2daddc677b62e0db77c900f4d876a7ec323d843",
+    "python/honeycomb_uq/study.py": "3e0b8def549ba5ae679b261c7cac4664b020f5508c1a64b5fd2a60b3c00f5ced",
+    "python/honeycomb_uq/surrogate.py": "d5f49aeb2335858db911b9a6d1e22af4bfb275a1e7755247a756cd89b56d66e6",
     "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
-    "python/honeycomb_uq/workflow.py": "7e920a41a64dd5e4c27d8d4a0b322237e2eabeb0fb15190094167da8189fd1cb"
+    "python/honeycomb_uq/workflow.py": "2029c8eadaa598b7d8013494c63ebafe01dd1449208f7ee22787ab7c7bed4a44"
   },
-  "generator_sha256": "1bf60e4e73029f4ef89a88ab64f09fc45f7e50031fec82195afe9973888004ae",
+  "generator_sha256": "5c1346e632a5ae1986732dd07199bd866e4fde0703ff3097bda72e74f9506fdb",
   "tutorials": {
     "workflow": {
       "source": "examples/tutorial_workflow.py",
@@ -77,31 +77,23 @@
         "routes.png"
       ]
     },
+    "many_inputs": {
+      "source": "examples/tutorial_many_inputs.py",
+      "sha256": "d5e7e3941efb774a73cdffe4891ea84f909ba0b034d10c6cb276e20944ca8f7e",
+      "assets": [
+        "active.png",
+        "budget.png",
+        "field.png",
+        "output.txt",
+        "prisms.png",
+        "summary.json"
+      ]
+    },
     "supplied_jets": {
       "source": "examples/tutorial_supplied_jets.py",
       "sha256": "d325a432a6a095336fd14a00f4ebda7b6e0500e5437f2d5b309008f3f597fc0e",
       "assets": [
         "output.txt"
-      ]
-    },
-    "directional": {
-      "source": "examples/tutorial_directional.py",
-      "sha256": "21352ae12183c7f49640d81edaaca26f3eee88929d40e76ab63cc4f7f2cd4535",
-      "assets": [
-        "directional.png",
-        "directional.svg",
-        "output.txt",
-        "summary.json"
-      ]
-    },
-    "local_pca": {
-      "source": "examples/tutorial_local_pca.py",
-      "sha256": "ef5f99a3a94a87c841587dcec1a3ef36d54afd65d5ef68eabad3ac0218606bfc",
-      "assets": [
-        "local_pca.png",
-        "local_pca.svg",
-        "output.txt",
-        "summary.json"
       ]
     }
   }

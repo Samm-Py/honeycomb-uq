@@ -61,6 +61,19 @@ The model is reached only through `jets` and `values` (see `Problem`). The steps
    (BUG_ERRORS: TypeError, AttributeError, ...) propagate, never dropped; and every drop issues a FailedRunWarning
    naming the point and the error, so it shows in any log.
 
+10. Supplied directions (`directions`, a D x r basis B; any input law): every cell along B. The anchors lie on the plane
+   through the mean spanned by B, placed by coverage of the law of the projection (coverage_anchors with cap_in_plane),
+   so a cell is its cell in the plane extended unchanged along the discarded directions (a prism), and the cap and the
+   clamp act in the plane (its scores; the radius from the chi law of r degrees for Gaussian inputs, from the inputs'
+   draws widened along the plane and projected otherwise). The checks measure distances at draws projected onto the
+   plane, which is all the surrogate reads (for non-Gaussian inputs they predict at the draws themselves, inside the
+   support, and take the slope beyond the cap on the cells' own polynomials, since the cap's edge can leave a bounded
+   support); m = r (the first step's 2r + 1 nodes, the cross-check over the 2r nearest anchors); the reduction floor
+   from TSEs along discarded directions at the first step's nodes, as for reduced cells (step 7). Anchors on the plane
+   give the response frozen there, f(Px), so the floor is RMS(f(x) - f(Px)), which can exceed the best function of the
+   plane coordinates (an active subspace's bound): a term that changes the response's average across the discarded
+   directions adds to it.
+
 The method never sees the true error: a study may pass `score`, called on every surrogate it builds.
 """
 import dataclasses
@@ -104,12 +117,42 @@ class Problem:
     pilot_order: int | None = None             # the pilot's TSE order q (None: P)
     pilot_K: int | None = None                 # the pilot's anchors K0 (None: 2m + 1)
     min_accept: int = 0                        # the pilot may be accepted at K0 only if K0 >= min_accept (cells)
+    directions: object = None                  # supplied directions B (D x r): every cell along them (step 10)
 
 
 def metric(law):
     """The standardized cell metric W (diagonal)."""
     weights = lookup_weights("standardized", law, law.dimension)[0]
     return np.ones(law.dimension) if weights is None else np.asarray(weights, dtype=float)
+
+
+def supplied(problem):
+    """The supplied directions B (D x r, physical units), or None."""
+    return None if problem.directions is None else np.asarray(problem.directions, dtype=float)
+
+
+def cells_dimension(problem):
+    """m, the cells' dimension: the input's, the rank of reduced cells, or the number of supplied directions."""
+    if problem.directions is not None:
+        return supplied(problem).shape[1]
+    return problem.law.dimension if problem.rank is None else problem.rank
+
+
+def plane(problem):
+    """The plane through the mean along the supplied directions (step 10), or None."""
+    from .anchors import _Plane
+    return None if problem.directions is None else _Plane(problem.law, supplied(problem), metric(problem.law))
+
+
+def along(problem):
+    """Anchor placement along the supplied directions, with the cap in their plane (step 10); {} otherwise."""
+    return {} if problem.directions is None else {"directions": supplied(problem), "cap_in_plane": True}
+
+
+def project(problem, x):
+    """Draws projected onto the plane of the supplied directions (what the surrogate reads); x itself otherwise."""
+    geometry = plane(problem)
+    return x if geometry is None else geometry.embed(geometry.scores(x))
 
 
 def law_draws(law, n, seed):
@@ -164,8 +207,7 @@ def timed_costs(model, points, P, repeats=5):
 
 def nodes(problem):
     """The go/no-go's anchors, K0 = max(16, 2m + 1), m the cells' dimension (the rank for reduced cells)."""
-    m = problem.law.dimension if problem.rank is None else problem.rank
-    return max(CHECK_K, 2*m+1)
+    return max(CHECK_K, 2*cells_dimension(problem)+1)
 
 
 def runs(costs, p, K, resumable=True, K0=CHECK_K):
@@ -189,11 +231,20 @@ def _cap(law, alpha):
     return radius, capped
 
 
-def tail_draws(law, alpha, n, seed):
+def tail_draws(law, alpha, n, seed, plane=None):
     """Draws of the law conditioned beyond the cap: the capped coordinates' normal scores of radius beyond the cap's
     (from the tail of the chi law of as many degrees as capped coordinates), in uniformly random directions; the
-    other coordinates from their own law."""
+    other coordinates from their own law. With supplied directions (`plane`), points of the plane beyond its cap
+    (its own scores, the chi law of r degrees): the surrogate reads nothing else; for non-Gaussian inputs, inputs
+    whose projections lie beyond it (anchors._Plane.tail)."""
+    if plane is not None and not plane.gaussian:
+        return plane.tail(alpha, n, seed)
     rng = np.random.default_rng(seed)
+    if plane is not None:
+        r = plane.rank
+        radius = stats.chi(r).isf(alpha*rng.uniform(size=n))
+        z = rng.standard_normal((n, r))
+        return plane.embed(z*(radius/np.linalg.norm(z, axis=1))[:, None])
     d = law.dimension
     _, capped = _cap(law, alpha)
     radius = stats.chi(int(capped.sum())).isf(alpha*rng.uniform(size=n))
@@ -203,7 +254,7 @@ def tail_draws(law, alpha, n, seed):
     return law.from_normal_scores(z)
 
 
-def importance_draws(law, alpha, n, seed):
+def importance_draws(law, alpha, n, seed, plane=None):
     """Draws reaching the cap's edge, weights (summing to one) that restore the law, and which lie inside the cap;
     plain draws when the law has no cap. The capped coordinates' normal scores are widened until they reach the edge
     (std r_cap/(sqrt(m)+2), m the capped coordinates, at least 1, halved toward 1 while the effective sample size is
@@ -211,6 +262,8 @@ def importance_draws(law, alpha, n, seed):
     if alpha is None:
         x = law_draws(law, n, seed)
         return x, np.full(len(x), 1./len(x)), np.ones(len(x), bool)
+    if plane is not None:                       # supplied directions: the same, in the plane's own scores
+        return _plane_importance_draws(plane, alpha, n, seed)
     d = law.dimension
     rng = np.random.default_rng(seed)
     u = rng.standard_normal((n, d))
@@ -226,6 +279,27 @@ def importance_draws(law, alpha, n, seed):
         if 1/np.sum(wts**2) >= n/5 or width < 1.01:
             x = law.from_normal_scores(z)
             return x, wts, np.linalg.norm(law.normal_scores(x, capped), axis=1) <= radius
+        width = 1+(width-1)/2
+
+
+def _plane_importance_draws(plane, alpha, n, seed):
+    """importance_draws in the plane of supplied directions: its r scores widened until they reach the plane's cap
+    (radius from the chi law of r degrees), weighted back to its law, embedded on the plane; for other laws, the
+    inputs' normal scores widened along the plane (anchors._Plane.importance)."""
+    if not plane.gaussian:
+        return plane.importance(alpha, n, seed)
+    r = plane.rank
+    rng = np.random.default_rng(seed)
+    u = rng.standard_normal((n, r))
+    radius = float(stats.chi(r).isf(alpha))
+    width = max(1., radius/(np.sqrt(r)+2))
+    while True:
+        z = width*u
+        logw = np.sum(np.log(width)-z**2/2+z**2/(2*width**2), axis=1)
+        wts = np.exp(logw-logw.max())
+        wts /= wts.sum()
+        if 1/np.sum(wts**2) >= n/5 or width < 1.01:
+            return plane.embed(z), wts, np.linalg.norm(z, axis=1) <= radius
         width = 1+(width-1)/2
 
 
@@ -436,7 +510,8 @@ def reduction_floor_tse(model, law, mu, basis, w, nodes, probabilities, per, q, 
     for i in np.flatnonzero(~ok):
         dropped("reduction floor step", at[i], why[i])
     if not ok.any():
-        raise RuntimeError("every TSE step of the reduction floor failed: the floor cannot be estimated")
+        raise RuntimeError(f"every TSE step of the reduction floor failed: the floor cannot be estimated (the steps "
+                           f"are TSEs of order {q}; a tool that stops below it needs a lower floor_order)")
     rows = np.full((len(at), q+1), np.nan)
     for i, g in enumerate(got):
         if g is not None:
@@ -464,11 +539,11 @@ def step_weights(weights, per, ok):
 def floor_runs(problem, K0):
     """What the reduction floor costs in runs: 2 per pair, or per TSE step its q coefficients at the cells' cost per
     first-order coefficient, (c(1) - c(0))/r, plus a run where the tool must start over."""
-    if problem.rank is None:
+    if problem.rank is None and problem.directions is None:
         return 0.
     if problem.floor_tse:
         c = problem.costs
-        step = problem.floor_order*(c[1]-c[0])/problem.rank+(0. if problem.resumable else c[0])
+        step = problem.floor_order*(c[1]-c[0])/cells_dimension(problem)+(0. if problem.resumable else c[0])
         return K0*problem.floor_tse*step
     return 2.*problem.floor_check
 
@@ -478,12 +553,13 @@ def reduction_floors(problem, model, law, w, nodes, probabilities, sigma_hat, va
     sigma_hat itself: with the TSE estimator, from the node values and the values the TSEs predict at the steps'
     ends, f(y_k) + D_k, weighted by the nodes' shares (nodes near the kept directions miss the
     response's spread across them); unchanged otherwise. 0 when off."""
-    if problem.rank is None or not (problem.floor_check or problem.floor_tse):
+    if (problem.rank is None and problem.directions is None) or not (problem.floor_check or problem.floor_tse):
         return 0., None, sigma_hat
     if problem.floor_check and problem.floor_tse:
         raise ValueError("measure the reduction floor with the pairs or the TSEs, not both")
     mu = np.asarray(law.raw_moments([1]))[:, 0]
-    basis = local_pca(ss.InputSROM(mu[None, :], [1.]), law, problem.rank, w, 100+problem.seed, fraction=1.)[0][0]
+    basis = supplied(problem) if problem.directions is not None else \
+        local_pca(ss.InputSROM(mu[None, :], [1.]), law, problem.rank, w, 100+problem.seed, fraction=1.)[0][0]
     if problem.floor_check:
         return reduction_floor(model, law, mu, basis, w, problem.floor_check, 500+problem.seed)/sigma_hat, None, \
             sigma_hat
@@ -505,14 +581,14 @@ def go_no_go(problem, x):
     the expansion is taken there, so the cell it serves is the cell it centres."""
     model, law, P, K0 = problem.model, problem.law, problem.P, nodes(problem)
     w = metric(law)
-    inp = ss.coverage_anchors(law, K0, seed=problem.seed, locality_warning=None)
+    inp = ss.coverage_anchors(law, K0, seed=problem.seed, locality_warning=None, **along(problem))
     anchors = np.asarray(inp.support)
     k_mean = 0                                                          # the fixed anchor comes first
     centre = anchors[k_mean].copy()                                     # the expansion point
     if getattr(law, "points", None) is None:
         assert np.array_equal(centre, np.asarray(law.raw_moments([1]))[:, 0]), \
             "the fixed anchor of a law without points is its mean"
-    basis = None
+    basis = supplied(problem)
     if problem.rank is not None:
         basis = local_pca(ss.InputSROM(centre[None, :], [1.]), law, problem.rank, w, 100+problem.seed,
                           fraction=1.)[0][0]
@@ -600,12 +676,14 @@ def pilot(problem, x):
     floor (step 7)."""
     model, law = problem.model, problem.law
     w = metric(law)
-    m = law.dimension if problem.rank is None else problem.rank
+    m = cells_dimension(problem)
     K0 = problem.pilot_K or 2*m+1
     q = problem.P if problem.pilot_order is None else problem.pilot_order
-    inp = ss.coverage_anchors(law, K0, seed=problem.seed, locality_warning=None)
+    inp = ss.coverage_anchors(law, K0, seed=problem.seed, locality_warning=None, **along(problem))
     anchors = np.asarray(inp.support)
     bases = None if problem.rank is None else local_pca(inp, law, problem.rank, w, 100+problem.seed)[0]
+    if problem.directions is not None:
+        bases = [supplied(problem)]*K0
     rows = jets(model, anchors, bases, q)
     vals = np.array([r[0] for r in rows])
     share = np.bincount(nearest(x, anchors, w), minlength=K0)/len(x)
@@ -673,7 +751,7 @@ def build(problem, gng, p, K, alpha, previous):
     d, w = law.dimension, metric(law)
     fixed = gng["anchors"] if previous is None else previous["anchors"]
     inp = ss.coverage_anchors(law, K, power=float(max(2, p+1)), seed=problem.seed, fixed=fixed, cap=alpha,
-                              locality_warning=None)
+                              locality_warning=None, **along(problem))
     anchors = np.asarray(inp.support)
     kept = len(fixed)
     assert np.array_equal(anchors[:kept], fixed), "kept anchors must come first, unmoved"
@@ -686,6 +764,8 @@ def build(problem, gng, p, K, alpha, previous):
         else:
             bases = list(previous["bases"])+list(fresh[kept:])
             angles = [principal_angle(previous["bases"][k], fresh[k], w) for k in range(kept)]
+    elif problem.directions is not None:                                # step 10: every cell along B
+        bases = [supplied(problem)]*K
     if previous is None:                                                # the go/no-go anchors: their runs so far
         full = [np.array([v]) for v in gng["values"]]+[None]*(K-kept)
         orders = [0]*kept+[-1]*(K-kept)
@@ -790,8 +870,18 @@ def checks(problem, state, draws, tail):
     w = metric(law)
     x, wts, inside = draws
     srom = state["srom"]
+    geometry = plane(problem)
+    if geometry is not None and not geometry.gaussian:
+        # Supplied directions, non-Gaussian inputs: the draws are the inputs themselves (inside their support), the
+        # surrogate gives the same value at their projections, and the error model measures distances in the plane.
+        def on_plane(z):
+            return geometry.embed(geometry.scores(z))
+    else:
+        def on_plane(z):
+            return z
     pred, cells = srom.predict_truncations(x, return_cells=True)
     cells = cells.astype(int)
+    x = on_plane(x)
     probe = np.flatnonzero(inside)[:300]                                # the cell polynomials are the surrogate
     mine = [terms(state["rows"][cells[i]], state["anchors"][cells[i]],
                   None if state["bases"] is None else state["bases"][cells[i]], w, p, x[i:i+1]).sum() for i in probe]
@@ -800,8 +890,9 @@ def checks(problem, state, draws, tail):
         check, sigma_hat = cross_check(state, x, cells, wts, w, problem.stencil)
         floor = 0.
     else:
-        xc = _clamp(srom, tail)
         _, cells_t = srom.predict_truncations(tail, return_cells=True)
+        tail = on_plane(tail)
+        xc = _clamp(srom, tail)
         check, sigma_hat = cross_check(state, np.vstack([x[inside], xc]),
                                        np.concatenate([cells[inside], cells_t]).astype(int),
                                        np.concatenate([wts[inside], np.full(len(tail), alpha/len(tail))]), w,
@@ -809,9 +900,23 @@ def checks(problem, state, draws, tail):
         def own(k, z):                                                  # cell k's polynomial (the cells' own)
             return terms(state["rows"][k], state["anchors"][k], None if state["bases"] is None else state["bases"][k],
                          w, p, z).sum(axis=1)
-        g = gradient(state["loose"], xc, [m.bounds[0] for m in law.marginals], [m.bounds[1] for m in law.marginals],
-                     own=own)
-        floor = float(np.sqrt(alpha*np.mean(np.einsum("ij,ij->i", g, tail-xc)**2))/sigma_hat)
+        if geometry is not None and not geometry.gaussian:
+            # The cap's edge in the plane can leave a bounded or one-sided support, where the surrogate does not
+            # predict: take each point's slope toward its tail point on its own cell's polynomial, which needs none.
+            anchors = state["anchors"]
+            home = np.argmin((((xc[:, None, :]-anchors[None, :, :])*w)**2).sum(axis=2), axis=1)
+            length = np.linalg.norm(tail-xc, axis=1)
+            unit = (tail-xc)/np.maximum(length, 1e-300)[:, None]
+            h = 1e-6*np.maximum(1., np.abs(xc).max(axis=1))
+            slope = np.empty(len(xc))
+            for k in np.unique(home):
+                j = home == k
+                slope[j] = (own(k, xc[j]+h[j, None]*unit[j])-own(k, xc[j]-h[j, None]*unit[j]))/(2*h[j])
+            floor = float(np.sqrt(alpha*np.mean((slope*length)**2))/sigma_hat)
+        else:
+            g = gradient(state["loose"], xc, [m.bounds[0] for m in law.marginals],
+                         [m.bounds[1] for m in law.marginals], own=own)
+            floor = float(np.sqrt(alpha*np.mean(np.einsum("ij,ij->i", g, tail-xc)**2))/sigma_hat)
     last, nxt = term_estimates(pred, cells, wts, inside, K, p, sigma_hat)
     lower = None
     if p >= 1:                                                          # one order lower: a truncation, free
@@ -934,7 +1039,7 @@ def run(problem, n=100_000, score=None, x_law=None, gng=None, cache=None):
     law, eps = problem.law, problem.eps
     piloted = problem.first_step == "pilot"
     if gng is None:
-        x = law_draws(law, n, 7) if x_law is None else x_law
+        x = project(problem, law_draws(law, n, 7) if x_law is None else x_law)
         gng = pilot(problem, x) if piloted else go_no_go(problem, x)
     out = {"seed": problem.seed, "eps": eps, "B": problem.B, "budget": problem.budget, "first_step": problem.first_step,
            "first_runs": first_runs(problem, gng), "order_rule": problem.order_rule, "resumable": problem.resumable,
@@ -964,8 +1069,8 @@ def run(problem, n=100_000, score=None, x_law=None, gng=None, cache=None):
     lost = len(gng.get("failed", []))           # step 9: failed anchors count against the budget, so failures end
     if piloted:
         K0 = gng["K0"]
-        draws = importance_draws(law, alpha, n, 7)
-        tail = None if alpha is None else tail_draws(law, alpha, TAIL, 11)
+        draws = importance_draws(law, alpha, n, 7, plane(problem))
+        tail = None if alpha is None else tail_draws(law, alpha, TAIL, 11, plane(problem))
         p, state, row, K1, floors, out["pilot"] = pilot_choice(problem, gng, alpha, draws, tail, cache)
         history = (("pilot", K0, gng["order"]),)
         if score is not None:
@@ -1016,8 +1121,8 @@ def run(problem, n=100_000, score=None, x_law=None, gng=None, cache=None):
             est = cache[check_key]
         else:
             if draws is None:
-                draws = importance_draws(law, alpha, n, 7)
-                tail = None if alpha is None else tail_draws(law, alpha, TAIL, 11)
+                draws = importance_draws(law, alpha, n, 7, plane(problem))
+                tail = None if alpha is None else tail_draws(law, alpha, TAIL, 11, plane(problem))
             est = checks(problem, state, draws, tail)
             if cache is not None:
                 cache[check_key] = est

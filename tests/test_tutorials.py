@@ -99,36 +99,43 @@ class TutorialTests(unittest.TestCase):
         self.assertIn("Predictions: [1.0, 8.0, 11.0]", result.stdout)
         self.assertIn("Squared distances: [0.0, 2.0, 5.0]", result.stdout)
 
-    def test_directional_ridge(self):
+    def test_many_inputs(self):
+        # Pins the claims of Tutorial 5 at the page's own draws (about three minutes: seven workflow runs).
         with tempfile.TemporaryDirectory() as directory:
-            self.run_script("tutorial_directional.py", "--output-dir", directory,
-                            "--n-samples", "2048", "--validation-samples", "512", "--no-plot")
+            result = self.run_script("tutorial_many_inputs.py", "--output-dir", directory, "--no-plot", timeout=900)
             summary = json.loads((Path(directory) / "summary.json").read_text())
-        self.assertEqual(summary['dimension'],20)
-        self.assertEqual(summary['models']['full']['total_coefficients'],12*231)
-        self.assertEqual(summary['models']['rank_two']['total_coefficients'],12*6)
-        for name in ('full','rank_two'):
-            self.assertLess(summary['models'][name]['rmse'],1e-11)
-        self.assertGreater(summary['models']['rank_one']['rmse'],.1)
-        self.assertEqual(sum(summary['cell_counts']),2048)
-        for row in summary['models'].values():
-            self.assertEqual(row['model_evaluations'],12)
-            self.assertGreaterEqual(row['prediction_seconds_median'],0)
-
-    def test_local_pca_response_counterexample(self):
-        with tempfile.TemporaryDirectory() as directory:
-            self.run_script("tutorial_local_pca.py", "--output-dir", directory,
-                            "--n-samples", "2048", "--validation-samples", "512", "--no-plot")
-            summary = json.loads((Path(directory) / "summary.json").read_text())
-        self.assertEqual(summary['geometry']['model_evaluations'],0)
-        self.assertEqual(sum(c['samples'] for c in summary['geometry']['cells']),summary['geometry']['samples'])
-        self.assertEqual(len(summary['ranks']),8)
-        for name in ('ordinary','sensitive'):
-            self.assertLess(summary['results'][name]['full']['normalized_rmse'],1e-10)
-            self.assertEqual(summary['results'][name]['pca']['model_evaluations'],8)
-        self.assertLess(summary['results']['ordinary']['pca']['normalized_rmse'],.01)
-        self.assertGreater(summary['results']['sensitive']['pca']['normalized_rmse'],.1)
-        self.assertTrue(all(c['variance_target_reached'] for c in summary['geometry']['cells']))
+        self.assertEqual(len(result.stdout.splitlines()), 12)          # the page quotes output.txt by line
+        self.assertAlmostEqual(summary["budget_2"]["d_eff"], 2.2, delta=0.05)
+        self.assertAlmostEqual(summary["budget_20"]["d_eff"], 24.3, delta=0.05)
+        self.assertGreater(summary["budget_20"]["cells"], 1e6)
+        few, many = summary["budget_2"]["coefficients"], summary["budget_20"]["coefficients"]
+        self.assertEqual((few.index(min(few)), many.index(min(many))), (2, 5))     # the order with the fewest
+        self.assertAlmostEqual(min(few), 44, delta=1)
+        self.assertAlmostEqual(min(many)/1e9, 1.0, delta=0.05)
+        self.assertAlmostEqual(summary["field_share"][1], 0.966, delta=5e-4)
+        self.assertAlmostEqual(summary["field_share"][2], 0.997, delta=5e-4)
+        self.assertEqual(summary["rank_2"]["outcome"], "floor reported")
+        self.assertAlmostEqual(summary["rank_2"]["floor"], 0.038, delta=5e-4)
+        rank3 = summary["rank_3"]
+        self.assertEqual((rank3["outcome"], rank3["order"], rank3["builds"][-1]), ("accepted", 4, 16))
+        self.assertAlmostEqual(rank3["estimate"], 0.0074, delta=5e-5)
+        self.assertAlmostEqual(rank3["true_error"], 0.0076, delta=5e-5)
+        active = summary["active"]
+        self.assertEqual(active["rank"], 2)
+        self.assertLess(active["angle"], 0.05)
+        self.assertAlmostEqual(active["predicted_floor"], 0.0026, delta=5e-5)
+        supplied = summary["supplied"]
+        self.assertEqual((supplied["outcome"], supplied["order"], supplied["builds"][-1]), ("accepted", 3, 44))
+        self.assertAlmostEqual(supplied["estimate"], 0.0096, delta=5e-5)
+        self.assertAlmostEqual(supplied["floor"], 0.0057, delta=5e-5)
+        self.assertAlmostEqual(supplied["true_error"], 0.0129, delta=5e-5)
+        self.assertAlmostEqual(supplied["runs"], 51.9, delta=0.05)
+        estimates = [s["estimate"] for s in summary["seeds"]]
+        errors = [s["true_error"] for s in summary["seeds"]]
+        self.assertTrue(all(s["outcome"] == "accepted" for s in summary["seeds"]))
+        self.assertEqual((round(min(estimates), 4), round(max(estimates), 4)), (0.0093, 0.0097))
+        self.assertEqual((round(min(errors), 4), round(max(errors), 4)), (0.0089, 0.0130))
+        self.assertEqual(sum(e > 1e-2 for e in errors), 4)
 
 
 if __name__ == "__main__":

@@ -619,7 +619,7 @@ PyObject* generate_jets(PyObject*, PyObject* args) {
     try {
         Buffer a(anchors), out(output, true);
         a.shape2(); out.shape2(); disjoint(a,out);
-        if (a.view.shape[1] < 1 || (a.view.shape[1] > 3 && !(a.view.shape[1] == 20 && std::strcmp(name,"ridge_polynomial") == 0)))
+        if (a.view.shape[1] < 1 || (a.view.shape[1] > 3 && !(a.view.shape[1] == 20 && (std::strcmp(name,"ridge_polynomial") == 0 || std::strcmp(name,"honeycomb_ridge") == 0))))
             throw std::invalid_argument("compiled SPARROW model dimension unsupported");
         const int d = static_cast<int>(a.view.shape[1]);
         const auto n = static_cast<std::size_t>(a.view.shape[0]);
@@ -630,7 +630,15 @@ PyObject* generate_jets(PyObject*, PyObject* args) {
         {
             ReleaseGIL unlocked;
             using namespace honeycomb::uq::models;
-            if (std::strcmp(name,"ridge_polynomial") == 0 && d == 20) {
+            if (std::strcmp(name,"honeycomb_ridge") == 0 && d == 20) {
+                switch (order) {
+                    case 0: coefficients = honeycomb::uq::full_jets<20,0>(a.data(),n,HoneycombRidge{}); break;
+                    case 1: coefficients = honeycomb::uq::full_jets<20,1>(a.data(),n,HoneycombRidge{}); break;
+                    case 2: coefficients = honeycomb::uq::full_jets<20,2>(a.data(),n,HoneycombRidge{}); break;
+                    default: throw std::invalid_argument("full honeycomb_ridge supports orders 0..2");
+                }
+            }
+            else if (std::strcmp(name,"ridge_polynomial") == 0 && d == 20) {
                 switch (order) {
                     case 0: coefficients = honeycomb::uq::full_jets<20,0>(a.data(),n,RidgePolynomial{}); break;
                     case 1: coefficients = honeycomb::uq::full_jets<20,1>(a.data(),n,RidgePolynomial{}); break;
@@ -717,6 +725,8 @@ PyObject* generate_directional_jets(PyObject*, PyObject* args) {
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),Quadratic{});
             else if (std::strcmp(name,"ridge_polynomial") == 0 && d == 20)
                 coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),RidgePolynomial{});
+            else if (std::strcmp(name,"honeycomb_ridge") == 0 && d == 20)
+                coefficients = directional_rank(rank,order,a.data(),n,d,b.data(),HoneycombRidge{});
             else throw std::invalid_argument("unknown directional model or incompatible dimension");
             std::copy(coefficients.begin(),coefficients.end(),out.data());
         }

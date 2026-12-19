@@ -262,10 +262,24 @@ model along a few directions only. With a basis :math:`B_k` of :math:`r` columns
    g_k(\mathbf t)=f(\mathbf a_k+B_k\mathbf t),\qquad\text{evaluated at}\quad \mathbf t=B_k^{+}(\mathbf x-\mathbf a_k),
 
 so its cost depends on its rank :math:`r` and order, not on the number of inputs. By default each cell takes the
-:math:`r` directions in which the input distribution varies most inside it (a local principal component analysis).
-Set ``rank`` in :func:`honeycomb_uq.problem`, the largest rank worth its cost; the pilot and the cross-check then
-count :math:`r` in place of :math:`d`. Directions can also come from the response (``ActiveSubspace``), and
-``anchor_budget(..., directions=...)`` repeats the locality check along them.
+:math:`r` directions in which the input distribution varies most inside it (a local principal component analysis). Set
+``rank`` in :func:`honeycomb_uq.problem`, the largest rank worth its cost; the pilot and the cross-check then count
+:math:`r` in place of :math:`d`. Directions can also be supplied (``directions``: from the physics, an earlier study, or
+the response with ``ActiveSubspace``): one basis :math:`B` for every cell, with the anchors on the plane through the
+mean :math:`\boldsymbol\mu` that it spans. With :math:`P` the projection onto that plane, orthogonal in the cells'
+distances, the squared distance from an input to an anchor splits in two,
+
+.. math::
+
+   \|\mathbf x-\mathbf a_k\|^2=\|P(\mathbf x-\boldsymbol\mu)-(\mathbf a_k-\boldsymbol\mu)\|^2
+   +\|(I-P)(\mathbf x-\boldsymbol\mu)\|^2,
+
+by Pythagoras, since :math:`\mathbf a_k-\boldsymbol\mu` lies in the plane. The second part, the distance from
+:math:`\mathbf x` to the plane, is the same for every anchor, so the nearest anchor of :math:`\mathbf x` is the nearest
+anchor of its projection, and each cell extends unchanged along the discarded directions: a prism. Because the
+projection is orthogonal in standard deviations, the directions a response depends on (:math:`f=g(B^T\mathbf x)`) span
+a plane with each input's component scaled by its variance: when the inputs' spreads differ, ``directions_kind`` says
+which kind a basis is (``ActiveSubspace``'s are already planes). :doc:`tutorials/many_inputs` shows both.
 
 .. _hiw-reduction:
 
@@ -274,7 +288,9 @@ The reduction floor
 
 Directional TSEs leave out the response's variation along the discarded directions, an error that no cell or order
 can remove. The pilot estimates this floor, :math:`F_\mathrm{red}`, from TSEs along discarded directions at its
-anchors (four directions per anchor, at order 4), relative to :math:`\hat\sigma`. It joins every estimate,
+anchors, relative to :math:`\hat\sigma`: by default four directions per anchor, at order 4, or at :math:`P` when the
+derivative tool stops below 4 (``floor_samples`` and ``floor_order`` in :func:`honeycomb_uq.problem`). Like the
+error estimates, it is an estimate, not a bound (see :ref:`hiw-limits`). It joins every estimate,
 :math:`\sqrt{e^2+F^2+F_\mathrm{red}^2}`, and if it alone reaches :math:`\varepsilon`, the workflow reports it before
 building any cells.
 
@@ -296,6 +312,14 @@ The estimates are not bounds. They assume a smooth response: across a kink or a 
 anchors understate its error, and the workflow overstates its accuracy. A feature that no anchor reaches, such as a
 response that bends only in a corner of the input distribution, is invisible to every check. For an independent check,
 compare the surrogate with fresh runs of the model (``SROM.validate``).
+
+The reduction floor is an estimate too, made at the first step's anchors from a few TSE steps across the kept
+directions. Each step sees only the terms up to its order. At order 1 it sees only the response's slope across the kept
+directions, so a response that is flat across them at the anchors gives a floor of zero: for example, a response
+symmetric about the plane of supplied directions, on which the anchors lie. The report's ``floor_last``, the last
+term's share of the floor, cannot show this. It is always 1 at order 1, and it is also 1 when the response along the
+steps is exactly a polynomial of the floor's order. A large ``floor_last`` says that the order may cut the steps short,
+not that it does.
 
 Statistics on the surrogate
 ---------------------------

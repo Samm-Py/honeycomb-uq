@@ -7,7 +7,7 @@ from numpy.testing import assert_allclose
 import honeycomb_uq as ss
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"examples"))
-from tutorial_directional import ridge_basis  # noqa: E402
+from tutorial_many_inputs import ridge_basis  # noqa: E402
 
 MODEL = ss.SparrowModel("ridge_polynomial")   # 1 + u + 2v + u^2 + uv + 2v^2 on two orthonormal ridge directions
 

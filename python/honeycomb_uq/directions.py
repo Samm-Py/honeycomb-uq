@@ -389,15 +389,20 @@ class ActiveSubspace:
     ``max_model_evaluations`` bounds the jet requests (points times blocks) and is
     checked before any model call.
 
-    A surrogate along r directions cannot beat its projection floor, the error of the
-    model with the other directions frozen. The Poincare bound
-    ``E[(f - E[f | V_r^T z])^2] <= C_P sum_{j>r} lambda_j`` predicts that floor from the
+    No function of the r coordinates ``V_r^T z`` can beat the conditional-expectation floor,
+    ``E[(f - E[f | V_r^T z])^2]^(1/2)``, and the Poincare bound
+    ``E[(f - E[f | V_r^T z])^2] <= C_P sum_{j>r} lambda_j`` bounds it from the
     eigenvalues: ``diagnostics["predicted_floor"][r-1]`` is ``sqrt(C_P sum_{j>r}
     lambda_j) / std(f)`` for every rank r, with ``std(f)`` from the response values that
     the order-1 jets already contain (no extra model calls). The bound is rigorous for
     Gaussian laws and indicative otherwise (``diagnostics["floor_bound"]``). The floor
     scales like the square root of the unexplained gradient energy, so 99% of the
-    energy can still leave a floor near 10%.
+    energy can still leave a floor near 10%. A surrogate whose anchors lie on the subspace
+    through the mean reproduces the model with the other directions frozen at the mean,
+    and its floor, ``RMS(f(x) - f(Px))``, can be larger than the bound: a term that changes
+    the response's average across the discarded directions adds to it (a small bowl in
+    every input: 1.96% against a bound of 0.88%). The workflow measures the floor that
+    applies (its reduction floor).
 
     The rank is the smallest within ``[min_directions, max_directions]`` whose
     eigenvalues reach ``variance_fraction`` of the trace (default), or, with ``target``

@@ -16,14 +16,18 @@ from .sampling import cell_sampler
 from .prepared import PreparedPoints, _queries, _threads, _immutable, _clamp
 
 
-def _clamp_geometry(cap, distribution):
-    """(normal-score radius, capped-coordinate mask) for a capped surrogate; None without a cap."""
+def _clamp_geometry(cap, distribution, plane=None, weights=None):
+    """(normal-score radius, capped-coordinate mask) for a capped surrogate; for anchors placed with a cap in the
+    plane of supplied directions (``plane``, their D x r basis), (radius, the plane); None without a cap."""
     if cap is None:
         return None
     if distribution is None:
         raise ValueError("these anchors were placed with a cap, and the surrogate clamps beyond it, which needs the "
                          "input law: pass distribution=, or place the anchors with cap=None")
-    from .anchors import _cap_geometry
+    from .anchors import _cap_geometry, _Plane
+    if plane is not None:
+        geometry = _Plane(distribution, np.asarray(plane, dtype=float), weights)
+        return geometry.radius(float(cap)), geometry
     _, radius, capped = _cap_geometry(distribution, cap)
     return None if radius is None else (radius, capped)
 
@@ -40,7 +44,8 @@ class SparrowModel:
     Python integrations may alternatively supply already-normalized coefficients.
     """
     _dimensions = {"quadratic": (1, 2, 3), "polynomial": (2,), "ishigami": (3,), "exp": (1,), "honeycomb": (2,),
-                   "ridge_polynomial": (20,)}
+                   "ridge_polynomial": (20,), "honeycomb_ridge": (20,)}
+    _full_orders = {"ridge_polynomial": 2, "honeycomb_ridge": 2}     # 20 inputs: full TSEs to order 2 only
 
     def __init__(self, name):
         if name not in self._dimensions:
@@ -48,9 +53,10 @@ class SparrowModel:
         self.name = name
 
     def preflight(self, dimension, order):
-        if dimension not in self._dimensions[self.name] or order not in range(3 if self.name == "ridge_polynomial" else 7):
+        top = self._full_orders.get(self.name, 6)
+        if dimension not in self._dimensions[self.name] or order not in range(top+1):
             raise ValueError(f"SPARROW model {self.name!r} supports dimensions {self._dimensions[self.name]} "
-                             f"and orders 0..{2 if self.name == 'ridge_polynomial' else 6}; requested shape is unsupported")
+                             f"and orders 0..{top}; requested shape is unsupported")
 
     def jets(self, anchors, order):
         anchors = np.ascontiguousarray(anchors, dtype=np.float64)
@@ -384,7 +390,8 @@ class SROM:
             rows.append(row)
         result = cls.__new__(cls)
         result.cap = (input_srom.diagnostics or {}).get("cap") if parent is None else parent.cap
-        result._cap = _clamp_geometry(result.cap, distribution)
+        result._cap = _clamp_geometry(result.cap, distribution, (input_srom.diagnostics or {}).get("cap_plane"),
+                                      weights) if parent is None else parent._cap
         result._coefficient_rows = tuple(rows)
         result._uniform_full = bases is None and np.all(orders == orders[0])
         result._coefficients_cache = None

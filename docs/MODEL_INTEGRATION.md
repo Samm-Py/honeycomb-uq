@@ -10,8 +10,8 @@ differentiated. There are three integration paths.
 `include/honeycomb_uq/sparrow_adapter.hpp`. The Python registry currently contains
 `polynomial` (2 inputs), `ishigami` (3), `exp` (1), `honeycomb` (2), and `quadratic` (1–3), for
 orders 0–6. `preflight(dimension, order)` rejects unsupported combinations.
-The `ridge_polynomial` tutorial model additionally supports dimension 20 at
-full orders 0–2. Order zero evaluates the scalar part without seeding nonexistent derivatives.
+The `ridge_polynomial` and `honeycomb_ridge` tutorial models additionally support dimension 20 at
+full orders 0–2 (`honeycomb_ridge`: the honeycomb function of two directions plus a small bowl in every input). Order zero evaluates the scalar part without seeding nonexistent derivatives.
 
 ## Your own C++ model
 

@@ -381,8 +381,9 @@ Derivative provider and layout
 The bundled models support orders 0–6: ``polynomial`` in dimension 2,
 ``ishigami`` in dimension 3, ``exp`` in dimension 1, ``honeycomb`` (three
 cosine waves at 120 degrees, a hexagonal pattern) in dimension 2, and
-``quadratic`` in dimensions 1–3. The ``ridge_polynomial`` tutorial model supports full jets in
-dimension 20 at orders 0–2. Directional jets support ranks 1–3 and orders 0–6
+``quadratic`` in dimensions 1–3. The ``ridge_polynomial`` and ``honeycomb_ridge`` tutorial models
+(``honeycomb_ridge``: the honeycomb function of two directions plus a small bowl in every input) support
+full jets in dimension 20 at orders 0–2. Directional jets support ranks 1–3 and orders 0–6
 for these models; ``quadratic`` also accepts any positive physical dimension
 in directional mode. The other models retain their specified physical dimensions.
 Unsupported shapes raise before derivative construction. Custom C++ adapters and

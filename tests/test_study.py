@@ -94,6 +94,33 @@ def reduced():
             Exp(.6*vectors[:, 0]-.4*vectors[:, 1]+.05*vectors[:, 2]))
 
 
+def supplied():
+    """Supplied directions: two orthonormal directions of six independent normal inputs, the response leaning slightly
+    off their plane (so the floor's TSE steps have something to measure)."""
+    d = 6
+    vectors = np.linalg.qr(np.random.default_rng(5).standard_normal((d, d)))[0]
+    law = ss.Independent([ss.Normal(0., .4)]*d)
+    return (ss.problem(law, eps=1e-2, P=3, costs=workflow.coefficient_costs(d, 3, rank=2), directions=vectors[:, :2],
+                       B=4), Exp(.8*vectors[:, 0]-.5*vectors[:, 1]+.005*vectors[:, 3]))
+
+
+def supplied_lognormal():
+    """supplied(), with lognormal inputs: the plane's cap from draws (a fixed seed), so a reopened study agrees."""
+    problem, model = supplied()
+    law = ss.Independent([ss.Lognormal.from_mean_std(1., .4)]*6)
+    return ss.problem(law, eps=1e-2, P=3, costs=problem.costs, directions=problem.directions, B=4), model
+
+
+def supplied_empirical():
+    """supplied(), with an Empirical law: no cap, its points projected onto the plane."""
+    problem, model = supplied()
+    law = ss.Empirical(ss.Independent([ss.Lognormal.from_mean_std(1., .4)]*6).sample(3000, 8))
+    # the points' spreads differ a little, so the projection (orthogonal in the standardized metric) leaves a floor
+    # of about 2.4% here: a target above it, so that cells are built
+    return ss.problem(law, eps=5e-2, P=3, costs=problem.costs, directions=problem.directions, B=4,
+                      directions_kind="plane"), model
+
+
 def assert_same(test, a, b, path="report"):
     """Bit-identical reports (objects such as surrogates are compared through their predictions elsewhere)."""
     if isinstance(a, dict):
@@ -208,7 +235,20 @@ class ReplayTests(unittest.TestCase):
     def test_reduced_cells(self):
         report, requests = self.check(reduced)
         kinds = {(r.order, None if r.directions is None else r.directions.shape[1]) for r in requests[0].runs}
-        self.assertEqual(kinds, {(0, None), (3, 2), (4, 1)})    # plain runs, the TSE at the mean, the floor steps
+        self.assertEqual(kinds, {(0, None), (3, 2), (3, 1)})    # plain runs, the TSE at the mean, the floor steps (P)
+
+    def test_supplied_directions(self):
+        report, requests = self.check(supplied)
+        problem, _ = supplied()
+        kinds = {(r.order, None if r.directions is None else r.directions.shape[1]) for r in requests[0].runs}
+        self.assertEqual(kinds, {(0, None), (3, 2), (3, 1)})    # plain runs, the TSE at the mean, the floor steps (P)
+        B = np.asarray(problem.directions)
+        along = [r for q in requests for r in q.runs if r.directions is not None and r.directions.shape[1] == 2]
+        self.assertTrue(all(np.array_equal(r.directions, B) for r in along))
+        on = [r.x for q in requests for r in q.runs if r.directions is None or r.directions.shape[1] == 2]
+        P = B @ np.linalg.pinv(B)
+        self.assertLess(max(np.max(np.abs(x-P @ x)) for x in on), 1e-12)      # every run on the plane
+        self.assertGreater(report["floor_red"], 0.)
 
     def test_reduced_cells_failed_node(self):
         problem, exp = reduced()
@@ -285,6 +325,37 @@ class FolderTests(unittest.TestCase):
         for f in report["first_failed"]:
             f.pop("reason")
         assert_same(self, report, mine)
+
+    def test_supplied_directions_round_trip(self):
+        problem, model = supplied()
+        report, state = direct(problem, model)
+        study, _ = self.drive(self.root/"supplied", problem, model)
+        assert_same(self, report, study.result[0])
+        reopened = ss.Study.open(self.root/"supplied")
+        self.assertIsNone(reopened.ask())                                       # finished: the replay needs no runs
+        np.testing.assert_array_equal(np.asarray(reopened.problem.directions), np.asarray(problem.directions))
+        x = problem.law.sample(2000, 3)
+        np.testing.assert_array_equal(reopened.surrogate.predict(x), state["srom"].predict(x))
+
+    def test_non_gaussian_supplied_round_trip(self):
+        problem, model = supplied_lognormal()
+        report, state = direct(problem, model)
+        study, _ = self.drive(self.root/"lognormal", problem, model)
+        assert_same(self, report, study.result[0])
+        reopened = ss.Study.open(self.root/"lognormal")
+        self.assertIsNone(reopened.ask())
+        x = problem.law.sample(2000, 3)
+        np.testing.assert_array_equal(reopened.surrogate.predict(x), state["srom"].predict(x))
+
+    def test_empirical_supplied_round_trip(self):
+        problem, model = supplied_empirical()
+        report, state = direct(problem, model)
+        study, _ = self.drive(self.root/"empirical", problem, model)
+        assert_same(self, report, study.result[0])
+        reopened = ss.Study.open(self.root/"empirical")
+        self.assertIsNone(reopened.ask())
+        x = problem.law.points[:2000]
+        np.testing.assert_array_equal(reopened.surrogate.predict(x), state["srom"].predict(x))
 
     def test_superseded_runs_kept(self):
         problem, exp = reduced()
@@ -432,6 +503,65 @@ class FolderTests(unittest.TestCase):
         here = ss.Study.open(folder).ask()
         self.assertEqual((number, ids), (here.number, [r.id for r in here.runs]))
         self.assertEqual(number, 2)
+
+
+
+class UpTo:
+    """A derivative tool that stops at order `top`: a TSE of a higher order raises, as such a tool would."""
+
+    def __init__(self, top, model):
+        self.top, self.model, self.highest = top, model, 0
+
+    def _check(self, order):
+        self.highest = max(self.highest, order)
+        if order > self.top:
+            raise ValueError(f"this tool gives derivatives up to order {self.top}, not {order}")
+
+    def jets(self, x, order):
+        self._check(order)
+        return self.model.jets(x, order)
+
+    def directional_jets(self, x, bases, order):
+        self._check(order)
+        return self.model.directional_jets(x, bases, order)
+
+
+class FloorSettingsTests(unittest.TestCase):
+    """The reduction floor's settings in hc.problem: floor_order (default min(4, P), at most P) and floor_samples
+    (default 4)."""
+
+    law = ss.MultivariateNormal(np.zeros(6), np.diag([1., .5, .05, .02, .01, .005]))
+
+    def make(self, P, **settings):
+        return ss.problem(self.law, eps=1e-2, P=P, costs=workflow.coefficient_costs(6, P, rank=2), rank=2, **settings)
+
+    def test_defaults(self):
+        self.assertEqual([(p.floor_order, p.floor_tse) for p in (self.make(6), self.make(4), self.make(2))],
+                         [(4, 4), (4, 4), (2, 4)])
+        full = ss.problem(self.law, eps=1e-2, P=6, costs=workflow.coefficient_costs(6, 6))
+        self.assertEqual(full.floor_tse, 0)                             # no reduction, no floor
+
+    def test_chosen(self):
+        problem = self.make(6, floor_order=2, floor_samples=8)
+        self.assertEqual((problem.floor_order, problem.floor_tse), (2, 8))
+
+    def test_refusals(self):
+        for settings, message in (({"floor_order": 5}, "at most P = 4"), ({"floor_order": 0}, "at least 1"),
+                                  ({"floor_order": 2.0}, "whole number"), ({"floor_samples": 0}, "at least 1"),
+                                  ({"floor_samples": True}, "whole number")):
+            with self.subTest(**settings), self.assertRaisesRegex(ValueError, message):
+                self.make(4, **settings)
+        with self.assertRaisesRegex(ValueError, "needs rank or directions"):
+            ss.problem(self.law, eps=1e-2, P=4, costs=workflow.coefficient_costs(6, 4), floor_samples=8)
+        with self.assertRaisesRegex(ValueError, "P >= 1"):
+            ss.problem(self.law, eps=1e-2, P=0, costs=[1.], rank=2)
+
+    def test_a_tool_that_stops_at_order_two(self):
+        # Until 2026-12-18 hc.problem asked for the floor's steps at order 4 whatever P was, so every step failed here.
+        model = UpTo(2, Exp(np.array([.6, -.4, .05, 0., 0., 0.])))
+        report, _ = ss.Study(self.make(2), n=N).drive(model)
+        self.assertEqual(model.highest, 2)
+        self.assertGreater(report["floor_red"], 0.)
 
 
 if __name__ == "__main__":

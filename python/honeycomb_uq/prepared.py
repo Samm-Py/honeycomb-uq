@@ -30,6 +30,8 @@ def _clamp(surrogate, x):
     if cap is None or not len(x):
         return x
     radius, capped = cap
+    if not isinstance(capped, np.ndarray):                  # a cap in the plane of supplied directions
+        return capped.clamp(x, radius)
     law = surrogate.distribution
     z = law.normal_scores(x, capped)
     r = np.sqrt(np.einsum("ij,ij->i", z, z))
