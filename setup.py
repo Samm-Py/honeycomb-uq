@@ -35,6 +35,14 @@ class CMakeBuild(build_ext):
         subprocess.run(args, check=True)
         subprocess.run(["cmake", "--build", str(build), "--parallel", "2"], check=True)
 
+    def copy_extensions_to_source(self):
+        """--inplace copies only the extension; the record of its SPARROW commit (tools/build_info.py) goes with it."""
+        super().copy_extensions_to_source()
+        for ext in self.extensions:
+            package, _, name = ext.name.rpartition(".")
+            record = Path(self.build_lib, *package.split("."), f"{name}.sparrow.json")
+            shutil.copy2(record, self.get_finalized_command("build_py").get_package_dir(package))
+
 
 setup(ext_modules=[Extension("honeycomb_uq._core", sources=[])],
       cmdclass={"build_ext": CMakeBuild, "build_py": BuildPyWithHeaders})

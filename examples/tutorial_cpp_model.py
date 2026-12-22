@@ -1,9 +1,8 @@
-"""Tutorial 4: your own C++ code, linked through SPARROW (the friction factor of a pipe, by the Colebrook equation).
+"""Tutorial 4: a C++ code that runs on SPARROW, linked to Honeycomb UQ (the friction factor of a pipe, by Colebrook).
 
 Needs a C++ compiler, CMake, and SPARROW's headers: pass --sparrow /path/to/Sparrow or set SPARROW_ROOT.
 """
 import argparse
-import math
 import os
 from pathlib import Path
 import shutil
@@ -14,17 +13,6 @@ import honeycomb_uq as hc
 
 HERE = Path(__file__).resolve().parent
 BLUE, ORANGE, GREEN, PURPLE, INK, GREY = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#191919", "#8c8c8c"
-
-
-# [python_route]
-class Exponential:
-    """f(x) = exp(x1 + 2 x2), whose TSE is known in closed form: c_alpha = f(a) 2^alpha2 / (alpha1! alpha2!)."""
-
-    def jets(self, x, order):
-        x = np.asarray(x, dtype=float)
-        scale = [2.0**a2/(math.factorial(a1)*math.factorial(a2)) for a1, a2 in hc.multi_indices(2, order)]
-        return np.exp(x[:, 0] + 2*x[:, 1])[:, None]*np.array(scale)
-# [/python_route]
 
 
 def build(sparrow, build_dir):
@@ -50,13 +38,6 @@ def run(output_dir, make_plot=True, sparrow=None):
     sparrow = sparrow or os.environ.get("SPARROW_ROOT")
     if not sparrow:
         raise SystemExit("this tutorial needs SPARROW's headers: pass --sparrow /path/to/Sparrow or set SPARROW_ROOT")
-
-    # [drive_python]
-    law_small = hc.Independent([hc.Normal(0.0, 0.1)]*2)
-    problem_small = hc.problem(law_small, eps=1e-2, P=4, costs=hc.workflow.coefficient_costs(2, 4))
-    report, _ = hc.Study(problem_small).drive(Exponential())
-    print(f"a model in Python: {report['outcome']} at order {report['final_order']}")
-    # [/drive_python]
 
     library = build(sparrow, output_dir/"build")
     # [load]

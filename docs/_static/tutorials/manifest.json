@@ -7,7 +7,7 @@
     "matplotlib": "3.10.0"
   },
   "honeycomb_uq": "0.1.0",
-  "module_sha256": "40ce137122da7a2b9c3e185e31e8fcf9e3234235b20e3c2a5368ed05123c2a3c",
+  "module_sha256": "e714915bf4ba818e95fc18e5853a05e1e7d7ccbab4d111b035bd1d2d49c652bf",
   "python_sources_sha256": {
     "python/honeycomb_uq/__init__.py": "6d33731fdc62a14ff5e7b218e0591f937183c8ced747dffdb0f7991b97527462",
     "python/honeycomb_uq/_torch_objective.py": "7b1b62ca42326301a39e284602a2bd311affddf8a0a0dcd4c8c4eb45d02ba8d1",
@@ -23,7 +23,7 @@
     "python/honeycomb_uq/prepared.py": "c19bd89e346a3e70e8740b717650a67da0ac73bf465ae10c3c0daa450097363c",
     "python/honeycomb_uq/sampling.py": "2d67630464d7e7ceb1e5b611acca2722653d15828b05d24f397ad86fadf16fb4",
     "python/honeycomb_uq/sensitivity.py": "37c552c013d253f7789d264116d09cb45759136ede28b42642a068ccd33ca0b3",
-    "python/honeycomb_uq/study.py": "3e0b8def549ba5ae679b261c7cac4664b020f5508c1a64b5fd2a60b3c00f5ced",
+    "python/honeycomb_uq/study.py": "609a54792eea19d9b2d18b301ca53a687396f3d8a262b4c077e53ea82c5412ee",
     "python/honeycomb_uq/surrogate.py": "d5f49aeb2335858db911b9a6d1e22af4bfb275a1e7755247a756cd89b56d66e6",
     "python/honeycomb_uq/validation.py": "d93bb9a599e1b949b820b4d4898f08cd6141d28217d055de40f94d2e7b662a13",
     "python/honeycomb_uq/workflow.py": "2029c8eadaa598b7d8013494c63ebafe01dd1449208f7ee22787ab7c7bed4a44"
@@ -32,7 +32,7 @@
   "tutorials": {
     "workflow": {
       "source": "examples/tutorial_workflow.py",
-      "sha256": "7ee68048d7fb2a3bba14ce32fb0d8ba506571eaad94111a49771c4dfc18a47e5",
+      "sha256": "ffd4e9a099d9d3b3cb1c3d54742f310bf230233a43c6ccdac412a9d8c47d1234",
       "assets": [
         "builds.png",
         "cdf.png",
@@ -70,7 +70,7 @@
     },
     "cpp_model": {
       "source": "examples/tutorial_cpp_model.py",
-      "sha256": "2ecedbd0bd5a78544aeae17f3dc496ce26d1fe83421b9a02984bf9d600c0ce05",
+      "sha256": "3231e4e9d694e055e24a62a341e7d95a6f80d651ee077f9b9796b810b5e6659b",
       "assets": [
         "model.png",
         "output.txt",

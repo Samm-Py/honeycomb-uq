@@ -10,7 +10,9 @@ function is a honeycomb pattern, three cosine waves at 120 degrees, with indepen
    \mathbf u_i=\bigl(\cos\tfrac{2\pi i}{3},\ \sin\tfrac{2\pi i}{3}\bigr),\qquad
    X_1, X_2\overset{\mathrm{iid}}{\sim}\mathcal N(0,\,0.2^2).
 
-``SparrowModel("honeycomb")`` computes its TSEs with SPARROW.
+``SparrowModel("honeycomb")`` computes its TSEs with SPARROW. The workflow calls a model through ``jets(x, order)``,
+its TSEs at the points ``x``, and ``values(x)`` for plain runs when the model has it
+(:func:`honeycomb_uq.study.run_model`); any Python object with these methods will do.
 
 .. figure:: ../_static/tutorials/workflow/problem.png
    :alt: The honeycomb function on a square around the origin, with dashed circles at one, two and three standard
@@ -38,11 +40,23 @@ writes its figures to ``examples/results/workflow/``.
    :dedent: 4
 
 The workflow needs four things: the input distribution, a target error, the highest order of TSE that the derivative
-tool gives, and the cost ``c(p)`` of a TSE of each order, counted in runs. The target ``eps`` is the RMS error of the
-surrogate relative to the output's standard deviation, here 1%. The costs decide which order the workflow uses, so time
-them on your own tool. This test function has no meaningful run time, so the example uses
-``workflow.measured_costs``, costs measured for one hypercomplex automatic differentiation tool, where a TSE of order 6
-in two inputs costs about 1.3 runs.
+tool gives, and the cost ``c(p)`` of a TSE of each order, counted in runs.
+
+The target ``eps`` is the largest *relative RMS error* to accept from the surrogate :math:`\hat f`, here 1%:
+
+.. math::
+
+   \frac{1}{\sigma_Y}\Bigl(\mathbb E\bigl[(\hat f(\mathbf X)-f(\mathbf X))^2\bigr]\Bigr)^{1/2}
+   =\frac{1}{\sigma_Y}\Bigl(\int\bigl(\hat f(\mathbf x)-f(\mathbf x)\bigr)^2 f_{\mathbf X}(\mathbf x)\,
+   d\mathbf x\Bigr)^{1/2}\le\varepsilon,
+
+where :math:`f_{\mathbf X}` is the input density and :math:`\sigma_Y` the output's standard deviation. The difference
+:math:`\hat f(\mathbf x)-f(\mathbf x)` at one input is the *pointwise error*. The RMS error averages its square over the
+input distribution, so each input counts by its density.
+
+The costs decide which order the workflow uses, so time them on your own tool. This test function has no meaningful run
+time, so the example uses ``workflow.measured_costs``, costs measured for one hypercomplex automatic differentiation
+tool, where a TSE of order 6 in two inputs costs about 1.3 runs.
 
 2. Run the workflow
 -------------------
@@ -136,15 +150,22 @@ misses the target by a hair, 0.01003, so the fourth adds a single anchor, and it
 -------------
 
 .. figure:: ../_static/tutorials/workflow/result.png
-   :alt: The honeycomb function, the surrogate, and the surrogate's error relative to the output's standard
-         deviation on a log scale, with the cell edges.
+   :alt: Four panels with circles at one, two and three standard deviations of the inputs. The honeycomb function; the
+         surrogate, close to it inside the circles and visibly off far outside them; the pointwise error relative to
+         the output's standard deviation on a log scale, with the cell edges, small inside the circles and large all
+         around them; the squared error times the input density, near zero except in a few patches outside the circles.
 
-   \(c) The error relative to the output's standard deviation, with the cell edges.
+   The function and the surrogate, with circles at one, two and three standard deviations of the inputs. (c) The
+   pointwise error relative to the output's standard deviation, with the cell edges. (d) The squared pointwise error
+   times the input density, relative to its largest value: where the RMS error comes from.
 
-Each TSE is exact at its anchor, and its error grows towards the cell's edges. The target is on the RMS error, so the
-error can be larger where the inputs rarely fall: within three standard deviations it stays below 4% of the output's
-standard deviation, and nine tenths of the squared error comes from the 1% of inputs beyond them. Statistics come from
-the surrogate, which is cheap to evaluate, so they can use millions of samples:
+Each TSE is exact at its anchor, and its error grows towards the cell's edges. The target is on the RMS error, and the
+mean square is the integral of panel (d), not of panel (c). The pointwise error can therefore be far larger than the
+target where the inputs rarely fall: within three standard deviations it stays below 4% of the output's standard
+deviation, and further out it passes 100%. Nine tenths of the mean squared error comes from the 1% of inputs beyond
+three standard deviations, most of it from 3.5 to 5 standard deviations out.
+
+Statistics come from the surrogate, which is cheap to evaluate, so they can use millions of samples:
 
 .. literalinclude:: ../../examples/tutorial_workflow.py
    :language: python

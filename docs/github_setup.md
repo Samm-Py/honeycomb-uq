@@ -2,12 +2,13 @@
 
 The repository is public at [Samm-Py/honeycomb-uq](https://github.com/Samm-Py/honeycomb-uq), under the
 Apache License v2.0 with LLVM Exceptions (see `LICENSE` at the repository root). SPARROW is an external
-dependency, public at [ORNL-MDF/Sparrow](https://github.com/ORNL-MDF/Sparrow). The workflow checks it out
-without credentials, pinned to `bc95a4e32804bd3db0d4c2c5c4fdea658456c197` (also the revision in the installation guide).
+dependency, public at [ORNL-MDF/Sparrow](https://github.com/ORNL-MDF/Sparrow). The workflow checks out its
+`master` branch without credentials, as the installation guide does, and records the commit it tested.
 
 ## What CI checks
 
-On pushes, pull requests, and manual dispatch, Ubuntu 22.04/Python 3.11:
+On pushes, pull requests, manual dispatch, and every Monday (so that a SPARROW change shows up between pushes),
+Ubuntu 22.04/Python 3.11:
 
 1. Installs the pinned CPU requirements.
 2. Builds a source distribution, then builds a wheel from that distribution.
@@ -33,7 +34,8 @@ driver 555.97, and the pinned CUDA 12.4 runtime without inherited Python package
 
 Keep the CPU requirements, CUDA profile, and documented reference versions in sync.
 Recreate fresh environments and run `pip check`, installation checks, and the tests
-before changing pins. For a SPARROW upgrade, update the full commit SHA in both the
-workflow and installation guide after checking the native build. The pinned files
+before changing pins. SPARROW is not pinned: a failure of the weekly run means a SPARROW change
+broke the build or the tests. The research paper's results used revision `bc95a4e` (the installation
+guide says how to reproduce them). The pinned files
 cover Python packages; they are not hash-verified supply-chain locks or complete
 OS/driver snapshots.

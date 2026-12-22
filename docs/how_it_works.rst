@@ -37,6 +37,20 @@ cells' edges.
    Eight anchors on :math:`g(x)=(\cos 2\pi x+2\cos\pi x)/3` with :math:`X\sim\mathcal N(0,0.2^2)`, cells shaded
    alternately.
 
+.. _hiw-error:
+
+The *pointwise error* of the surrogate at an input is :math:`\hat f(\mathbf x)-f(\mathbf x)`. The *relative RMS error*
+averages its square over the input distribution and compares it with the spread of the output :math:`Y=f(\mathbf X)`,
+
+.. math::
+
+   \frac{1}{\sigma_Y}\Bigl(\mathbb E\bigl[(\hat f(\mathbf X)-f(\mathbf X))^2\bigr]\Bigr)^{1/2}
+   =\frac{1}{\sigma_Y}\Bigl(\int\bigl(\hat f(\mathbf x)-f(\mathbf x)\bigr)^2 f_{\mathbf X}(\mathbf x)\,
+   d\mathbf x\Bigr)^{1/2},
+
+where :math:`f_{\mathbf X}` is the input density and :math:`\sigma_Y` the standard deviation of :math:`Y`. Each input
+counts by its density. The workflow's target and its error estimates are for the relative RMS error.
+
 Order 0 is a constant per cell, as in a classical stochastic reduced order model (SROM). A TSE follows the model inside
 its cell: on the same eight anchors, order 2 lowers the RMS error from 0.30 to 0.006 of the output's spread. A
 derivative tool such as SPARROW computes all the coefficients of a TSE in one evaluation, at a cost :math:`c(p)`
@@ -47,8 +61,8 @@ counted in runs of the model. For a smooth response, a higher order reaches the 
 What the workflow needs
 -----------------------
 
-Four things (:func:`honeycomb_uq.problem`): the input distribution; the target :math:`\varepsilon`, the RMS error of
-the surrogate relative to the output's standard deviation; the highest order :math:`P` of TSE that the derivative tool
+Four things (:func:`honeycomb_uq.problem`): the input distribution; the target :math:`\varepsilon`, the
+largest :ref:`relative RMS error <hiw-error>` to accept; the highest order :math:`P` of TSE that the derivative tool
 gives; and the costs :math:`c(0),\dots,c(P)`, with :math:`c(0)=1` a plain run. The costs decide the order, so time
 them on your tool. Optional settings include the budget, the most cells the workflow may build (128 by default), and
 the batch size :math:`B`, the number of anchors a build adds at a time.
@@ -134,10 +148,10 @@ its cell's probability.
 
 .. figure:: _static/how_it_works/pilot_estimate.png
    :alt: Left, the slice of the honeycomb function, its TSE at the mean of order 2, the plain runs and the misses.
-         Right, the true error of that TSE and the estimator's model through the misses, one piece per cell.
+         Right, the true pointwise error of that TSE and the estimator's model through the misses, one piece per cell.
 
    The pilot on :math:`g(x)=(\cos 2\pi x+2\cos\pi x)/3`, the tutorial's function along :math:`x_2=0`, with
-   :math:`X\sim\mathcal N(0,0.1^2)`, at order 2.
+   :math:`X\sim\mathcal N(0,0.1^2)`, at order 2. (b) The pointwise error, before any weighting by the input density.
 
 **The error estimate** :math:`e_p` comes from the misses at the plain runs. At anchor :math:`\mathbf a_k`, a
 distance :math:`r_k` from the mean, the miss :math:`m_k=|T_p(\mathbf a_k)-f(\mathbf a_k)|` gives the size of the
@@ -213,9 +227,10 @@ Checking
 
 .. figure:: _static/how_it_works/cross_check.png
    :alt: Left, one cell's TSE of order 1 extended to its two neighbouring anchors, with its misses there. Right, the
-         true error of the surrogate and the estimated error of every cell, on a log scale, with the cell edges.
+         true pointwise error of the surrogate and the estimated one in every cell, on a log scale, with the cell edges.
 
-   The cross-check on the slice, with the eight anchors of the first figure at order 1.
+   The cross-check on the slice, with the eight anchors of the first figure at order 1. (b) The pointwise error, before
+   any weighting by the input density.
 
 The cross-check estimates each cell's error from the runs already made, the way the pilot does for the TSE at the
 mean. The TSE at :math:`\mathbf a_k` predicts the runs at its :math:`2d` nearest anchors. Its misses, divided by the

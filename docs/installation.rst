@@ -12,7 +12,7 @@ Supported reference setup
 * CPU: ``environment.yml`` (NumPy 2.4.1 and SciPy 1.17.0).
 * NVIDIA GPU: ``environment-gpu.yml`` adds PyTorch 2.6.0/CUDA 12.4,
   Triton 3.2.0, and CuPy 14.2.0. It includes CPU operation too.
-* SPARROW headers at revision ``bc95a4e32804bd3db0d4c2c5c4fdea658456c197``.
+* SPARROW headers from its ``master`` branch, which the GitHub workflow tests every week.
 
 The GPU profile uses a Linux x86_64 CPython 3.11 wheel. Native Windows, macOS,
 ARM, and AMD GPUs are not covered by this profile. WSL2 users can follow the Linux
@@ -35,13 +35,16 @@ Both repositories are public:
    git clone https://github.com/Samm-Py/honeycomb-uq
    cd honeycomb-uq
    git clone https://github.com/ORNL-MDF/Sparrow .deps/sparrow
-   git -C .deps/sparrow checkout bc95a4e32804bd3db0d4c2c5c4fdea658456c197
    export SPARROW_ROOT="$PWD/.deps/sparrow"
 
 SPARROW is a header-only external build dependency. It does not need a separate
 Python installation, and its source is not bundled here. An existing checkout
 can be used by setting ``SPARROW_ROOT`` to its directory. Alternatively, an
 installed ``otinum`` CMake package can be found through ``CMAKE_PREFIX_PATH``.
+
+The research paper's results were computed with SPARROW at revision ``bc95a4e``; to
+reproduce them exactly, run ``git -C .deps/sparrow checkout bc95a4e32804bd3db0d4c2c5c4fdea658456c197``
+before building.
 
 Create one environment
 ----------------------
@@ -131,8 +134,7 @@ Troubleshooting
 ---------------
 
 * **SPARROW not found:** check that
-  ``$SPARROW_ROOT/include/otinum/otinum.hpp`` exists and that the checkout is at
-  the pinned revision.
+  ``$SPARROW_ROOT/include/otinum/otinum.hpp`` exists.
 * **No matching wheel / Python version error:** use Python 3.11 for these profiles.
   The GPU wheel specifically requires Linux x86_64.
 * **CPU-only Torch / CUDA unavailable:** check ``sys.executable``, activate the GPU

@@ -42,6 +42,15 @@ if(SROM_BUILD_PYTHON)
     set_target_properties(_core PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${SROM_PYTHON_OUTPUT_DIR}")
   endif()
   install(TARGETS _core LIBRARY DESTINATION honeycomb_uq)
+
+  # Each time a module is linked, name the SPARROW commit it was built with in a file beside it (tools/build_info.py).
+  # A function, not one command here: CMake attaches it only from the folder that defines the module.
+  function(honeycomb_build_info module)
+    add_custom_command(TARGET ${module} POST_BUILD VERBATIM COMMAND "${Python3_EXECUTABLE}"
+      "${PROJECT_SOURCE_DIR}/tools/build_info.py" "$<TARGET_FILE:${module}>"
+      "$<TARGET_PROPERTY:oti::otinum,INTERFACE_INCLUDE_DIRECTORIES>")
+  endfunction()
+  honeycomb_build_info(_core)
 endif()
 
 if(SROM_BUILD_TESTS)

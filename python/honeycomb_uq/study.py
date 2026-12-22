@@ -884,9 +884,14 @@ class Study:
 
 
 def run_model(model, runs):
-    """Results of `model` at `runs`, {id: row or None}: one call per kind of run (full or directional, rank, order),
-    `values` for plain runs where the model has it, `jets` and `directional_jets` otherwise. A batch that raises is
-    run point by point; a run that raises or returns a non-finite value is a failed run (None)."""
+    """Results of `model` at `runs`, {id: row or None}; `Study.drive` runs its requests through it.
+
+    The model needs one method, `jets(x, order)`: at the points `x` (n by d), one row per point of the TSE's
+    coefficients D^alpha f / alpha!, in the order of `multi_indices(d, order)`. Two are optional: `values(x)`, the n
+    plain runs (without it, plain runs are TSEs of order 0), and `directional_jets(x, directions, order)`, for runs
+    along directions (`directions` n by d by r), which reduced cells ask for. There is one call per kind of run (full or
+    directional, rank, order). A batch that raises is run point by point; a run that raises or returns a non-finite
+    value is a failed run (None)."""
     groups = {}
     for run in runs:
         key = (run.directions is None, None if run.directions is None else run.directions.shape[1], run.order)

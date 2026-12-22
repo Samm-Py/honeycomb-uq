@@ -184,7 +184,7 @@ def cross_check_figure(plt):
     mx, my = _broken(x, theta[kx]*np.abs(x-a[kx])**(p+1), edges)
     right.semilogy(mx, np.maximum(my, 1e-5), color=BLUE, lw=1.5, label="model $\\theta_k r^{2}$")
     right.set_ylim(1e-4, 1)
-    right.set(xlabel="$x$", ylabel="error", title="(b) Every cell's error, estimated")
+    right.set(xlabel="$x$", ylabel="pointwise error", title="(b) Every cell's error, estimated")
     for v in edges:
         right.axvline(v, color="#d9d9d9", lw=0.8, zorder=0)
     right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
@@ -281,7 +281,7 @@ def pilot(plt):
         right.plot(x[inside], theta[j]*np.abs(x[inside])**(p+1), color=BLUE, lw=1.5,
                    label="model $\\theta_k r^{3}$, per cell" if j == order[0] else None)
     right.plot(anchors[runs], miss[runs], "o", color=INK, ms=4.5, label="misses")
-    right.set(xlabel="$x$", ylabel="error", title="(b) The misses, extended by $r^{p+1}$")
+    right.set(xlabel="$x$", ylabel="pointwise error", title="(b) The misses, extended by $r^{p+1}$")
     right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
     fig.savefig(OUT/"pilot_estimate.png", dpi=150)
     plt.close(fig)

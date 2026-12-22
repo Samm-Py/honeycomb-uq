@@ -52,6 +52,8 @@ The study
 .. autoclass:: honeycomb_uq.Study
    :members: create, open, ask, tell, result, surrogate, drive
 
+.. autofunction:: honeycomb_uq.study.run_model
+
 .. autoclass:: honeycomb_uq.Run
    :members: coordinates, size
 

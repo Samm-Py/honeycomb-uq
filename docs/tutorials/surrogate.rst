@@ -55,8 +55,8 @@ order 3 errs most.
 
 ``SROM.build`` asks the model for the TSE at each anchor, here from SPARROW, and the surrogate's value at an input is
 its cell's TSE (:ref:`hiw-surrogate`). Order 0 is a constant in each cell, the model's value at the anchor. Order 3
-follows the function inside each cell: on the same 16 cells, it lowers the error from 0.50 to 0.03 of the output's
-standard deviation. Beyond the outer anchors, a TSE drifts away from the function, but few inputs fall there.
+follows the function inside each cell: on the same 16 cells, it lowers the :ref:`RMS error <hiw-error>` from 0.50 to
+0.03 of the output's standard deviation. Beyond the outer anchors, a TSE drifts away from the function, but few inputs fall there.
 
 .. figure:: ../_static/tutorials/surrogate/orders.png
    :alt: The surrogate on the same sixteen cells: at order 0 a flat value in each cell, at order 3 close to the
@@ -84,7 +84,7 @@ with the costs of Tutorial 1, so :math:`K` cells cost :math:`K\,c(p)` runs.
    :alt: The true error against runs on log axes, one line per order from 0 to 6, each at 8, 16, 32, 64 and 128
          cells, with the target as a dashed line.
 
-   The true error against runs, for each order at 8, 16, 32, 64 and 128 cells.
+   The true RMS error against runs, for each order at 8, 16, 32, 64 and 128 cells.
 
 Low orders need many cells: orders 0 and 1 miss the target even with 128. A higher order costs a little more per
 cell and needs far fewer cells. Here the cap is lifted (``"cap": None``), so that the error keeps falling. By default

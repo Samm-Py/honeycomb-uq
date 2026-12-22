@@ -84,7 +84,6 @@ class TutorialTests(unittest.TestCase):
         # Pins the claims of Tutorial 4: the reader's CMake build, the checks, and the two outcomes at the tie.
         with tempfile.TemporaryDirectory() as directory:
             out = self.run_script("tutorial_cpp_model.py", "--output-dir", directory, "--no-plot", timeout=600).stdout
-        self.assertIn("a model in Python: accepted", out)
         self.assertIn("cpp:libcolebrook.so takes 2 inputs, TSEs of orders 0 to 6", out)
         self.assertIn("value check: 0 of 2000 values differ from the plain runs", out)
         gaps = [float(line.split()[-1]) for line in out.splitlines() if line.startswith("derivative check")]

@@ -6,7 +6,7 @@ program, and checks that help you interpret the output. Start with
 :doc:`workflow`: it runs the whole workflow and follows each of its steps in a
 figure. :doc:`surrogate` then builds surrogates by hand, to show what anchors, cells and order each do, and
 :doc:`files` runs the workflow for a model that runs outside Python, through files, :doc:`cpp_model` links a
-model of your own, written in C++ and differentiated by SPARROW, and :doc:`many_inputs` takes the workflow to 20
+C++ code that already runs on SPARROW's numbers, and :doc:`many_inputs` takes the workflow to 20
 inputs, along directions of the input distribution or of the response.
 
 .. note::

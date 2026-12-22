@@ -43,7 +43,6 @@ On Linux x86_64 with Python 3.11 and a C++17 compiler. SPARROW is a header-only 
 ```bash
 git clone https://github.com/Samm-Py/honeycomb-uq && cd honeycomb-uq
 git clone https://github.com/ORNL-MDF/Sparrow .deps/sparrow
-git -C .deps/sparrow checkout bc95a4e32804bd3db0d4c2c5c4fdea658456c197
 export SPARROW_ROOT="$PWD/.deps/sparrow"
 conda env create -f environment.yml && conda activate honeycomb-uq
 python -m pip install . --no-build-isolation

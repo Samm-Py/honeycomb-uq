@@ -140,8 +140,8 @@ reduction floor, the error that the discarded directions leave, from TSEs along 
 Rank 2 keeps 96.6% of the inputs' variance, yet its floor is 3.8%, nearly four times the target. No number of cells
 can remove it, so the workflow reports it after its first step, 19 runs. The floor depends on how the response varies along
 the discarded directions, not on how much of the inputs' variance they hold. Rank 3 brings the floor down to 0.65%,
-and the workflow accepts 16 cells of order 4 in 26 runs, with an estimated error of 0.74%. The true error, from 200,000 fresh
-runs, is 0.76%.
+and the workflow accepts 16 cells of order 4 in 26 runs, with an estimated error of 0.74%. The true
+error (the :ref:`relative RMS error <hiw-error>`), from 200,000 fresh runs, is 0.76%.
 
 3. The response varies along few directions
 -------------------------------------------

@@ -41,8 +41,7 @@ Many models find a state :math:`\mathbf u` from an equation :math:`\mathbf R(\ma
 :math:`\mathbf K(\mathbf x)\,\mathbf u=\mathbf f` in a linear finite element model, and the response
 :math:`f(\mathbf x)=h(\mathbf u(\mathbf x),\mathbf x)` from that state. Running the whole solver on hypercomplex numbers
 gives the TSE only if the solver converges in every coefficient. A solver that stops when the value stops changing
-stops too early: the derivatives converge more slowly than the value, and the higher orders lag the most
-(:doc:`tutorials/cpp_model` shows it on the Colebrook equation).
+stops too early: the derivatives converge more slowly than the value, and the higher orders lag the most.
 
 The residual method uses the solver only for the value. The state's TSE, :math:`\mathbf U=\sum_{|\alpha|\le p}\mathbf
 u_\alpha\epsilon^\alpha`, satisfies the equation in every coefficient,
@@ -96,7 +95,8 @@ and :math:`u_2=-1/64`. These are the coefficients of :math:`\sqrt{4+\epsilon}=2+
 with :math:`R_0` the residual's value, subtracted so that the value stays :math:`u_0`. Each correction leaves the
 degrees already found unchanged and makes the next one exact, so after :math:`p` corrections the coefficients are those
 of the degree-by-degree method. For a system, the degree-by-degree form is cheaper: each solve then has only one
-degree's right-hand sides.
+degree's right-hand sides. Tutorial 4's example code runs this loop on an equation of pipe flow; its last section,
+:ref:`cpp-model-inside`, shows the loop at work beside a solver run whole on SPARROW's numbers, which stops too early.
 
 The method has a history. Factorizing one matrix for every order is the classical perturbation method of
 computational mechanics (Kamiński [2], for a linear system whose stiffness and load depend on one parameter).

@@ -145,14 +145,14 @@ def _circles(ax, sigma, color=INK):
         ax.plot(r*sigma*np.cos(angle), r*sigma*np.sin(angle), color=color, lw=0.8, ls=(0, (3, 2)), alpha=0.7)
 
 
-def _cells(ax, anchors):
+def _cells(ax, anchors, extent=EXTENT):
     from scipy.spatial import Voronoi, voronoi_plot_2d
-    far = 10*EXTENT                                # mirror points far away close every cell inside the plot
+    far = 10*extent                                # mirror points far away close every cell inside the plot
     frame = np.array([[far, far], [far, -far], [-far, far], [-far, -far]])
     voronoi_plot_2d(Voronoi(np.vstack([anchors, frame])), ax=ax, show_points=False, show_vertices=False,
                     line_colors=INK, line_width=0.8, line_alpha=0.8)
-    ax.set_xlim(-EXTENT, EXTENT)
-    ax.set_ylim(-EXTENT, EXTENT)
+    ax.set_xlim(-extent, extent)
+    ax.set_ylim(-extent, extent)
 
 
 def plot(output_dir, problem, report, surrogate, summary, law, n_samples):
@@ -224,25 +224,35 @@ def plot(output_dir, problem, report, surrogate, summary, law, n_samples):
     fig.savefig(output_dir/"builds.png", dpi=150)
     plt.close(fig)
 
-    # 5. The result: truth, surrogate, error.
-    t = np.linspace(-EXTENT, EXTENT, 301)
+    # 5. The result: truth, surrogate, pointwise error, and the squared error weighted by the input density, whose
+    # integral is the mean squared error. The square is wider here, 5.5 standard deviations: it holds 99.8% of that
+    # integral, and the other figures' square only 47%.
+    wide = 1.1
+    square = (-wide, wide, -wide, wide)
+    t = np.linspace(-wide, wide, 301)
     X, Y = np.meshgrid(t, t)
     points = np.column_stack([X.ravel(), Y.ravel()])
     truth = honeycomb(points).reshape(X.shape)
     approx = surrogate.predict(points).reshape(X.shape)
     error = np.abs(approx-truth)/np.sqrt(summary["exact_variance"])
-    fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.9), layout="constrained")
+    weighted = error**2*np.exp(-(X**2+Y**2)/(2*0.2**2))      # times the input density, up to a constant
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 6.0), layout="constrained")
+    axes = axes.ravel()
     for ax, Z, title in ((axes[0], truth, "(a) The function"), (axes[1], approx, "(b) The surrogate")):
-        image = ax.imshow(Z, extent=(-EXTENT, EXTENT, -EXTENT, EXTENT), origin="lower", cmap="YlOrBr",
-                          vmin=-0.5, vmax=1.0)
+        image = ax.imshow(Z, extent=square, origin="lower", cmap="YlOrBr", vmin=-0.5, vmax=1.0)
         ax.set_title(title)
-    fig.colorbar(image, ax=axes[:2], shrink=0.8, label="$f$")
-    image = axes[2].imshow(np.maximum(error, 1e-6), extent=(-EXTENT, EXTENT, -EXTENT, EXTENT), origin="lower",
-                           cmap="Blues", norm=LogNorm(1e-6, 1e-1))
-    _cells(axes[2], anchors)
-    axes[2].set_title("(c) Error / $\\sigma_Y$")
-    fig.colorbar(image, ax=axes[2], shrink=0.8)
+    fig.colorbar(image, ax=axes[:2], shrink=0.8, label="$f$", extend="max")
+    image = axes[2].imshow(np.maximum(error, 1e-6), extent=square, origin="lower", cmap="Blues",
+                           norm=LogNorm(1e-6, 1e-1))
+    axes[2].set_title("(c) Pointwise error / $\\sigma_Y$")
+    fig.colorbar(image, ax=axes[2], shrink=0.8, extend="max")
+    image = axes[3].imshow(weighted/weighted.max(), extent=square, origin="lower", cmap="Blues", vmin=0, vmax=1)
+    axes[3].set_title("(d) Squared error $\\times$ density")
+    fig.colorbar(image, ax=axes[3], shrink=0.8)
+    for ax in axes[2:]:
+        _cells(ax, anchors, wide)
     for ax in axes:
+        _circles(ax, 0.2, GREY)
         _frame(ax)
         ax.set_xticks([])
         ax.set_yticks([])
